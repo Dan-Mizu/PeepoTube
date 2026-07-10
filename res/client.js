@@ -1764,7 +1764,7 @@ client_Main.prototype = {
 		var data = JSON.parse(e.data);
 		if(this.config != null && this.config.isVerbose) {
 			var t = data.type;
-			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 489, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
+			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 491, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
 		}
 		client_JsApi.fireEvents(data);
 		switch(data.type) {
@@ -1982,6 +1982,24 @@ client_Main.prototype = {
 		case "TogglePlaylistLock":
 			this.setPlaylistLock(data.togglePlaylistLock.isOpen);
 			break;
+		case "TwitchClearUser":
+			var tmp = this.twitchChat;
+			if(tmp != null) {
+				tmp.onClearUser(data.twitchClearUser.userName);
+			}
+			break;
+		case "TwitchDeleteMessage":
+			var tmp = this.twitchChat;
+			if(tmp != null) {
+				tmp.onDeleteMessage(data.twitchDeleteMessage.id);
+			}
+			break;
+		case "TwitchMessage":
+			var tmp = this.twitchChat;
+			if(tmp != null) {
+				tmp.addMessage(data.twitchMessage);
+			}
+			break;
 		case "UpdateClients":
 			this.updateClients(data.updateClients.clients);
 			var oldGroup = this.personal.group;
@@ -2072,12 +2090,22 @@ client_Main.prototype = {
 		this.setPlaylistLock(connected.isPlaylistOpen);
 		this.clearChat();
 		this.chatMessageConnected();
-		var _g = 0;
-		var _g1 = connected.history;
-		while(_g < _g1.length) {
-			var message = _g1[_g];
-			++_g;
-			this.addMessage(message.name,message.text,message.time);
+		var roomInfo = connected.roomInfo;
+		if(roomInfo != null && roomInfo.type == "twitch") {
+			this.twitchChat = new client_TwitchChat(this,roomInfo);
+			var twitchHistory = connected.twitchHistory;
+			if(twitchHistory != null) {
+				this.twitchChat.renderHistory(twitchHistory);
+			}
+		} else {
+			this.twitchChat = null;
+			var _g = 0;
+			var _g1 = connected.history;
+			while(_g < _g1.length) {
+				var message = _g1[_g];
+				++_g;
+				this.addMessage(message.name,message.text,message.time);
+			}
 		}
 		this.player.setItems(connected.videoList,connected.itemPos);
 		this.onUserGroupChanged();
@@ -2413,11 +2441,29 @@ client_Main.prototype = {
 		headDiv.appendChild(nameDiv);
 		headDiv.appendChild(tstamp);
 		userDiv.appendChild(textDiv);
+		this.finishChatMessage(userDiv,inChatEnd,name == this.personal.name);
+	}
+	,appendChatMessage: function(userDiv,isOwn) {
+		if(isOwn == null) {
+			isOwn = false;
+		}
+		var inChatEnd = this.isInChatEnd();
+		if(inChatEnd) {
+			var _g = 0;
+			var _g1 = userDiv.getElementsByTagName("img");
+			while(_g < _g1.length) _g1[_g++].onload = $bind(this,this.onChatImageLoaded);
+			var _g = 0;
+			var _g1 = userDiv.getElementsByTagName("video");
+			while(_g < _g1.length) _g1[_g++].onloadedmetadata = $bind(this,this.onChatVideoLoaded);
+		}
+		this.finishChatMessage(userDiv,inChatEnd,isOwn);
+	}
+	,finishChatMessage: function(userDiv,inChatEnd,isOwn) {
 		this.addMessageDiv(userDiv);
 		if(inChatEnd) {
 			while(this.msgBuf.children.length > 200) this.msgBuf.removeChild(this.getFirstMessageDiv());
 		}
-		if(inChatEnd || name == this.personal.name) {
+		if(inChatEnd || isOwn) {
 			this.scrollChatToEnd();
 		} else {
 			this.showScrollToChatEndBtn();
@@ -3635,6 +3681,135 @@ client_Split.prototype = {
 	}
 	,destroy: function() {
 		this.split.destroy();
+	}
+};
+var client_TwitchChat = function(main,roomInfo) {
+	this.main = main;
+	this.roomInfo = roomInfo;
+	this.initUi();
+};
+client_TwitchChat.__name__ = true;
+client_TwitchChat.prototype = {
+	initUi: function() {
+		var smilesBtn = window.document.getElementById("smilesbtn");
+		if(smilesBtn != null) {
+			smilesBtn.style.display = "none";
+		}
+		var chatline = window.document.getElementById("chatline");
+		chatline.disabled = true;
+		chatline.placeholder = "Log in with Twitch to chat";
+	}
+	,renderHistory: function(messages) {
+		var _g = 0;
+		while(_g < messages.length) this.addMessage(messages[_g++]);
+	}
+	,addMessage: function(msg) {
+		this.main.appendChatMessage(this.buildMessageDiv(msg));
+	}
+	,onDeleteMessage: function(id) {
+		this.markDeleted("[data-twitch-id=\"" + id + "\"]");
+	}
+	,onClearUser: function(userName) {
+		this.markDeleted("[data-twitch-login=\"" + userName + "\"]");
+	}
+	,markDeleted: function(selector) {
+		var nodes = window.document.querySelectorAll(selector);
+		var _g = 0;
+		var _g1 = nodes.length;
+		while(_g < _g1) {
+			var el = nodes.item(_g++);
+			el.classList.add("twitch-deleted");
+		}
+	}
+	,buildMessageDiv: function(msg) {
+		var div = window.document.createElement("div");
+		div.className = "twitch-msg";
+		if(msg.id.length > 0) {
+			div.setAttribute("data-twitch-id",msg.id);
+		}
+		div.setAttribute("data-twitch-login",msg.userName);
+		var _g = 0;
+		var _g1 = msg.badges;
+		while(_g < _g1.length) {
+			var badge = _g1[_g];
+			++_g;
+			var img = window.document.createElement("img");
+			img.className = "twitch-badge";
+			img.src = badge.url;
+			img.title = badge.title;
+			img.alt = badge.title;
+			div.appendChild(img);
+		}
+		var name = window.document.createElement("span");
+		name.className = "twitch-name";
+		name.textContent = msg.displayName;
+		name.style.color = this.userColor(msg);
+		div.appendChild(name);
+		var text = window.document.createElement("span");
+		text.className = "twitch-text";
+		if(msg.isAction == true) {
+			text.classList.add("twitch-action");
+			text.style.color = this.userColor(msg);
+			div.appendChild(window.document.createTextNode(" "));
+		} else {
+			var colon = window.document.createElement("span");
+			colon.className = "twitch-colon";
+			colon.textContent = ": ";
+			div.appendChild(colon);
+		}
+		var _g = 0;
+		var _g1 = msg.fragments;
+		while(_g < _g1.length) {
+			var fragment = _g1[_g];
+			++_g;
+			if(fragment.type == "emote") {
+				text.appendChild(this.buildEmote(fragment));
+			} else {
+				text.appendChild(window.document.createTextNode(fragment.text));
+			}
+		}
+		div.appendChild(text);
+		return div;
+	}
+	,buildEmote: function(fragment) {
+		var wrap = window.document.createElement("span");
+		wrap.className = "twitch-emote-wrap";
+		var img = window.document.createElement("img");
+		img.className = "twitch-emote";
+		img.src = fragment.url;
+		img.alt = fragment.text;
+		wrap.appendChild(img);
+		var title = "" + fragment.text + " (" + fragment.provider + ")";
+		if(fragment.overlays != null) {
+			var _g = 0;
+			var _g1 = fragment.overlays;
+			while(_g < _g1.length) {
+				var overlay = _g1[_g];
+				++_g;
+				var overlayImg = window.document.createElement("img");
+				overlayImg.className = "twitch-emote twitch-emote-overlay";
+				overlayImg.src = overlay.url;
+				overlayImg.alt = overlay.title;
+				title += " + " + overlay.title;
+				wrap.appendChild(overlayImg);
+			}
+		}
+		wrap.title = title;
+		return wrap;
+	}
+	,userColor: function(msg) {
+		if(msg.color != null && msg.color.length > 0) {
+			return msg.color;
+		}
+		var hash = 0;
+		var name = msg.userName;
+		var _g = 0;
+		var _g1 = name.length;
+		while(_g < _g1) hash = (hash << 5) - hash + HxOverrides.cca(name,_g++) | 0;
+		if(hash < 0) {
+			hash = -hash;
+		}
+		return client_TwitchChat.defaultColors[hash % client_TwitchChat.defaultColors.length];
 	}
 };
 var client_Utils = function() { };
@@ -5980,6 +6155,7 @@ client_JsApi.videoRemove = [];
 client_JsApi.onListeners = [];
 client_JsApi.onceListeners = [];
 client_Settings.isSupported = false;
+client_TwitchChat.defaultColors = ["#FF0000","#0000FF","#00FF00","#B22222","#FF7F50","#9ACD32","#FF4500","#2E8B57","#DAA520","#D2691E","#5F9EA0","#1E90FF","#FF69B4","#8A2BE2","#00FF7F"];
 client_Utils.isMacSafari = client_Utils._isMacSafari();
 client_players_RawSubs.assTimeStamp = new EReg("([0-9]+):([0-9][0-9]):([0-9][0-9]).([0-9][0-9])","");
 haxe_crypto_Base64.CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";

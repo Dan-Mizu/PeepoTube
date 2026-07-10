@@ -55,6 +55,8 @@ class Main {
 	var config:Null<Config>;
 	final filters:Array<{regex:EReg, replace:String}> = [];
 	var personal = new Client("Unknown", 0);
+	/** Twitch chat renderer, only set in twitch rooms **/
+	public var twitchChat(default, null):Null<TwitchChat>;
 	var isConnected = false;
 	var gotInitialConnection = false;
 	var disabledReconnection = false;
@@ -699,6 +701,14 @@ class Main {
 				Utils.saveFile("dump.json", ApplicationJson, data.dump.data);
 
 			case CrashTest:
+			case TwitchMessage:
+				twitchChat?.addMessage(data.twitchMessage);
+
+			case TwitchDeleteMessage:
+				twitchChat?.onDeleteMessage(data.twitchDeleteMessage.id);
+
+			case TwitchClearUser:
+				twitchChat?.onClearUser(data.twitchClearUser.userName);
 		}
 	}
 
@@ -761,8 +771,16 @@ class Main {
 		setPlaylistLock(connected.isPlaylistOpen);
 		clearChat();
 		chatMessageConnected();
-		for (message in connected.history) {
-			addMessage(message.name, message.text, message.time);
+		final roomInfo = connected.roomInfo;
+		if (roomInfo != null && roomInfo.type == "twitch") {
+			twitchChat = new TwitchChat(this, roomInfo);
+			final twitchHistory = connected.twitchHistory;
+			if (twitchHistory != null) twitchChat.renderHistory(twitchHistory);
+		} else {
+			twitchChat = null;
+			for (message in connected.history) {
+				addMessage(message.name, message.text, message.time);
+			}
 		}
 		player.setItems(connected.videoList, connected.itemPos);
 		onUserGroupChanged();
@@ -1106,6 +1124,24 @@ class Main {
 		headDiv.appendChild(nameDiv);
 		headDiv.appendChild(tstamp);
 		userDiv.appendChild(textDiv);
+		finishChatMessage(userDiv, inChatEnd, name == personal.name);
+	}
+
+	/** Appends a prebuilt message block to the chat (twitch chat and co). **/
+	public function appendChatMessage(userDiv:Element, isOwn = false):Void {
+		final inChatEnd = isInChatEnd();
+		if (inChatEnd) { // scroll chat to end after images loaded
+			for (img in userDiv.getElementsByTagName("img")) {
+				img.onload = onChatImageLoaded;
+			}
+			for (video in userDiv.getElementsByTagName("video")) {
+				video.onloadedmetadata = onChatVideoLoaded;
+			}
+		}
+		finishChatMessage(userDiv, inChatEnd, isOwn);
+	}
+
+	function finishChatMessage(userDiv:Element, inChatEnd:Bool, isOwn:Bool):Void {
 		addMessageDiv(userDiv);
 
 		if (inChatEnd) {
@@ -1113,7 +1149,7 @@ class Main {
 				msgBuf.removeChild(getFirstMessageDiv());
 			}
 		}
-		if (inChatEnd || name == personal.name) {
+		if (inChatEnd || isOwn) {
 			scrollChatToEnd();
 		} else {
 			showScrollToChatEndBtn();

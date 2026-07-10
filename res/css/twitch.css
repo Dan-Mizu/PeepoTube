@@ -1,0 +1,54 @@
+/* Mirrored Twitch chat messages */
+
+.twitch-msg {
+	padding: 3px 6px;
+	line-height: 22px;
+	word-wrap: break-word;
+	overflow-wrap: anywhere;
+	font-size: 14px;
+}
+
+.twitch-msg.twitch-deleted {
+	opacity: 0.35;
+}
+
+.twitch-msg.twitch-deleted .twitch-text {
+	text-decoration: line-through;
+}
+
+.twitch-badge {
+	display: inline-block;
+	width: 18px;
+	height: 18px;
+	vertical-align: text-bottom;
+	margin-right: 4px;
+	border-radius: 2px;
+}
+
+.twitch-name {
+	font-weight: bold;
+}
+
+.twitch-action {
+	font-style: italic;
+}
+
+.twitch-emote-wrap {
+	display: inline-block;
+	position: relative;
+	vertical-align: middle;
+	margin: -6px 1px;
+}
+
+.twitch-emote {
+	max-height: 28px;
+	vertical-align: middle;
+}
+
+.twitch-emote-overlay {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	transform: translate(-50%, -50%);
+	pointer-events: none;
+}

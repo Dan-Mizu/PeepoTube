@@ -21,6 +21,7 @@ import js.npm.ws.WebSocket;
 import json2object.ErrorUtils;
 import json2object.JsonParser;
 import server.cache.Cache;
+import server.twitch.TwitchRoomChat;
 import sys.FileSystem;
 import sys.io.File;
 import utils.macro.Macro;
@@ -45,6 +46,9 @@ class Room {
 	public var entry:RoomConfigEntry;
 	/** Unix time (ms) since room became empty, `0` when occupied **/
 	public var emptySince = 0.0;
+
+	/** Twitch chat mirror, only set for rooms with `type == "twitch"` **/
+	public var twitchChat(default, null):Null<TwitchRoomChat>;
 
 	final statePath:String;
 	final freeIds:Array<Int> = [];
@@ -112,6 +116,10 @@ class Room {
 		statePath = '$roomDir/state.json';
 		logger = new Logger('$roomDir/logs', 10, main.verbose);
 		emptySince = Date.now().getTime();
+		// no external connections for stateless (test) instances
+		if (entry.type == "twitch" && entry.twitchChannel != null && !isNoState) {
+			twitchChat = new TwitchRoomChat(this, entry.twitchChannel);
+		}
 	}
 
 	public function getRoomInfo():RoomInfo {
@@ -132,6 +140,7 @@ class Room {
 		emptyRoomCallbackTimer?.stop();
 		waitVideoStart?.stop();
 		videoTimer.stop();
+		twitchChat?.stop();
 	}
 
 	public function saveState():Void {
@@ -245,6 +254,7 @@ class Room {
 		client.isAdmin = isAdmin;
 		clients.push(client);
 		emptySince = 0;
+		twitchChat?.onOccupancyChanged(clients.length);
 		ws.on("pong", () -> client.isAlive = true);
 		onMessage(client, {
 			type: Connected
@@ -316,6 +326,7 @@ class Room {
 						globalIp: globalIp,
 						playersCacheSupport: playersCacheSupport,
 						roomInfo: getRoomInfo(),
+						twitchHistory: twitchChat?.getHistory(),
 					}
 				});
 				sendClientListExcept(client);
@@ -325,6 +336,7 @@ class Room {
 				trace(Date.now().toString(), 'Client ${client.name} disconnected from $slug');
 				Utils.sortedPush(freeIds, client.id);
 				clients.remove(client);
+				twitchChat?.onOccupancyChanged(clients.length);
 				sendClientList();
 				if (client.isLeader) {
 					if (videoList.length > 0) {
@@ -447,6 +459,8 @@ class Room {
 				sendClientListExcept(client);
 
 			case Message:
+				// twitch rooms mirror the channel chat instead of app chat
+				if (twitchChat != null) return;
 				if (!checkPermission(client, WriteChatPerm)) return;
 				var text = data.message.text.trim();
 				if (text.length == 0) return;
@@ -781,6 +795,10 @@ class Room {
 				trace("Crashing...");
 				final arr:Array<Int> = cast null;
 				arr[1]++;
+			// server-to-client twitch chat events
+			case TwitchMessage:
+			case TwitchDeleteMessage:
+			case TwitchClearUser:
 		}
 	}
 

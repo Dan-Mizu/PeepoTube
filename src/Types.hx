@@ -41,6 +41,8 @@ typedef ServerConfig = Config & {
 		channel:String, jsRuntime:String,
 	},
 	?rooms:Array<RoomConfigEntry>,
+	?twitchClientId:String,
+	?twitchClientSecret:String,
 }
 
 typedef RoomConfigEntry = {
@@ -144,6 +146,39 @@ typedef Message = {
 	time:String
 }
 
+typedef TwitchBadge = {
+	title:String,
+	url:String
+}
+
+typedef TwitchEmoteOverlay = {
+	url:String,
+	title:String
+}
+
+typedef TwitchMessageFragment = {
+	/** "text" or "emote" **/
+	var type:String;
+	/** Text content, or emote name for emote fragments **/
+	var text:String;
+	var ?url:String;
+	/** "twitch", "7tv", "bttv" or "ffz" **/
+	var ?provider:String;
+	/** Zero-width emotes stacked on this emote **/
+	var ?overlays:Array<TwitchEmoteOverlay>;
+}
+
+typedef TwitchChatMessage = {
+	id:String,
+	userName:String,
+	displayName:String,
+	color:String,
+	badges:Array<TwitchBadge>,
+	fragments:Array<TwitchMessageFragment>,
+	time:String,
+	?isAction:Bool
+}
+
 enum abstract ProgressType(String) {
 	var Caching;
 	var Downloading;
@@ -209,6 +244,7 @@ typedef WsEvent = {
 		globalIp:String,
 		playersCacheSupport:Array<PlayerType>,
 		?roomInfo:RoomInfo,
+		?twitchHistory:Array<TwitchChatMessage>,
 	},
 	?login:{
 		clientName:String,
@@ -290,6 +326,13 @@ typedef WsEvent = {
 	?dump:{
 		data:String
 	},
+	?twitchMessage:TwitchChatMessage,
+	?twitchDeleteMessage:{
+		id:String
+	},
+	?twitchClearUser:{
+		userName:String
+	},
 }
 
 enum abstract WsEventType(String) {
@@ -327,4 +370,7 @@ enum abstract WsEventType(String) {
 	var TogglePlaylistLock;
 	var Dump;
 	var CrashTest;
+	var TwitchMessage;
+	var TwitchDeleteMessage;
+	var TwitchClearUser;
 }

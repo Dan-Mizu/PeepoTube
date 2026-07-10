@@ -107,6 +107,12 @@ class Main {
 		userList = loadUsers();
 		config.salt = generateConfigSalt(userList);
 
+		final env:Dynamic = process.env;
+		server.twitch.TwitchApi.init(
+			env.TWITCH_CLIENT_ID ?? config.twitchClientId,
+			env.TWITCH_CLIENT_SECRET ?? config.twitchClientSecret
+		);
+
 		consoleInput = new ConsoleInput(this);
 		consoleInput.initConsoleInput();
 		cache = new Cache(this, cacheDir);
