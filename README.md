@@ -1,8 +1,15 @@
-# <img src="./res/img/favicon.svg" width="40" height="40" align="top"> SyncTube
-Synchronized video viewing with chat and other features.
-Lightweight modern implementation and a very easy way to run locally.
+# <img src="./res/img/favicon.svg" width="40" height="40" align="top"> PokeTube
+A [SyncTube](https://github.com/RblSb/SyncTube) fork: synchronized video viewing with rooms and mirrored Twitch chat.
 
-Default channel example: https://synctube.onrender.com/
+## Fork features
+- **Multiple rooms** on one server, addressed by url slug (`/pokelawls`)
+- **Twitch rooms** mirror a Twitch channel's live chat: badges, name colors, native Twitch emotes plus 7TV / BTTV / FFZ emotes (including zero-width stacks)
+- **Log in with Twitch** (OAuth) to send messages to the real channel chat; reading needs no login
+- **Landing page** at `/` with a public room list and room creation
+- **User-created rooms**: private (app chat) or twitch, optionally unlisted and/or password-protected; empty rooms unload from memory and revive from disk on the next visit
+- Config: `rooms` list in `user/config.json`; env vars `TWITCH_CLIENT_ID`, `TWITCH_CLIENT_SECRET` (from [dev.twitch.tv](https://dev.twitch.tv/console/apps), redirect url `<BASE_URL>/auth/twitch/callback`) and `BASE_URL` enable badges + login
+
+Everything below is inherited from upstream SyncTube.
 
 ## Features
 - Control video playback for all users with active `Leader` button
@@ -39,7 +46,7 @@ Default channel example: https://synctube.onrender.com/
 As alternative, you can install Docker and run:
 > ```shell
 > docker build -t synctube .
-> docker run --rm -it -p 4200:4200 -v ${PWD}/user:/usr/src/app/user synctube
+> docker run --rm -it -p 4200:4200 -v ${PWD}/user:/app/user synctube
 > ```
 
 or

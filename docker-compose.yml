@@ -1,11 +1,15 @@
-# Run this as follows: 'docker compose up'  (keep running in terminal session, exist via [STRG] + [C]) 
+# Run this as follows: 'docker compose up'  (keep running in terminal session, exit via [CTRL] + [C])
 #                   or 'docker compose up -d' (keep running in background)
-version: "3"
 services:
   synctube:
-     build: .
-    #image: synctube
-     ports:
-       - "4200:4200"
-     volumes:
-       - "${PWD}/user:/usr/src/app/user"
+    build: .
+    ports:
+      - "4200:4200"
+    environment:
+      # optional, enables Twitch badges and "Log in with Twitch"
+      TWITCH_CLIENT_ID: ""
+      TWITCH_CLIENT_SECRET: ""
+      # public origin used for the OAuth redirect
+      BASE_URL: "http://localhost:4200"
+    volumes:
+      - "./user:/app/user"
