@@ -2513,6 +2513,8 @@ client_Main.prototype = {
 		this.pageTitle = config.channelName;
 		window.document.querySelector("#guestname").maxLength = config.maxLoginLength;
 		window.document.querySelector("#chatline").maxLength = config.maxMessageLength;
+		var tmp = config.allowFileUploads == true ? "" : "none";
+		window.document.querySelector("#mediaurl-upload").style.display = tmp;
 		this.filters.length = 0;
 		var _g = 0;
 		var _g1 = config.filters;
@@ -3182,7 +3184,7 @@ var client_Player = function(main) {
 	var _gthis = this;
 	this.main = main;
 	this.youtube = new client_players_Youtube(main,this);
-	this.players = [this.youtube,new client_players_Vk(main,this),new client_players_Streamable(main,this),new client_players_Peertube(main,this)];
+	this.players = [this.youtube,new client_players_Vk(main,this),new client_players_Streamable(main,this),new client_players_Peertube(main,this),new client_players_Twitch(main,this),new client_players_Spotify(main,this),new client_players_TikTok(main,this),new client_players_Instagram(main,this)];
 	this.iframePlayer = new client_players_Iframe(main,this);
 	this.rawPlayer = new client_players_Raw(main,this);
 	this.initItemButtons();
@@ -3348,7 +3350,7 @@ client_Player.prototype = {
 			return _gthis.isAudioTrackLoaded = true;
 		};
 		this.audioTrack.onerror = function(e) {
-			haxe_Log.trace(e,{ fileName : "src/client/Player.hx", lineNumber : 220, className : "client.Player", methodName : "setExternalAudioTrack"});
+			haxe_Log.trace(e,{ fileName : "src/client/Player.hx", lineNumber : 228, className : "client.Player", methodName : "setExternalAudioTrack"});
 			_gthis.audioTrack.oncanplay = null;
 			_gthis.audioTrack.onerror = null;
 			_gthis.isAudioTrackLoaded = false;
@@ -3870,7 +3872,7 @@ client_Player.prototype = {
 			}
 		};
 		http.onError = function(msg) {
-			haxe_Log.trace(msg,{ fileName : "src/client/Player.hx", lineNumber : 675, className : "client.Player", methodName : "skipAd"});
+			haxe_Log.trace(msg,{ fileName : "src/client/Player.hx", lineNumber : 683, className : "client.Player", methodName : "skipAd"});
 		};
 		http.request();
 	}
@@ -4422,6 +4424,60 @@ client_players_Iframe.prototype = {
 	}
 	,isVideoLoaded: function() {
 		return this.video != null;
+	}
+	,play: function() {
+	}
+	,pause: function() {
+	}
+	,isPaused: function() {
+		return false;
+	}
+	,getTime: function() {
+		return 0;
+	}
+	,setTime: function(time) {
+	}
+	,getPlaybackRate: function() {
+		return 1;
+	}
+	,setPlaybackRate: function(rate) {
+	}
+	,getVolume: function() {
+		return 1;
+	}
+	,setVolume: function(volume) {
+	}
+	,unmute: function() {
+	}
+};
+var client_players_Instagram = function(main,player) {
+	this.matchPost = new EReg("^https?://(?:www\\.)?instagram\\.com/(?:[\\w.]+/)?(reel|reels|p|tv)/([A-Za-z0-9_-]+)","");
+	this.main = main;
+	this.player = player;
+};
+client_players_Instagram.__name__ = true;
+client_players_Instagram.prototype = {
+	getPlayerType: function() {
+		return "IframeType";
+	}
+	,isSupportedLink: function(url) {
+		return this.matchPost.match(url);
+	}
+	,getVideoData: function(data,callback) {
+		if(!this.matchPost.match(data.url)) {
+			callback({ duration : 0});
+			return;
+		}
+		var kind = this.matchPost.matched(1);
+		var id = this.matchPost.matched(2);
+		callback({ duration : 90, title : kind == "p" ? "Instagram post" : "Instagram reel", url : "<iframe src=\"https://www.instagram.com/" + (kind == "reels" ? "reel" : kind) + "/" + id + "/embed/\" frameborder=\"0\" scrolling=\"no\" allowfullscreen allow=\"autoplay; encrypted-media\"></iframe>", playerType : "IframeType"});
+	}
+	,loadVideo: function(item) {
+	}
+	,removeVideo: function() {
+	}
+	,isVideoLoaded: function() {
+		return false;
 	}
 	,play: function() {
 	}
@@ -5165,6 +5221,179 @@ client_players_RawSubs.onParsed = function(video,name,dataUrl) {
 	var track = trackEl.track;
 	track.mode = "showing";
 };
+var client_players_Spotify = function(main,player) {
+	this.hasStarted = false;
+	this.isPausedState = true;
+	this.lastUpdateStamp = 0.0;
+	this.lastPositionMs = 0.0;
+	this.isLoaded = false;
+	this.playerEl = window.document.querySelector("#ytapiplayer");
+	this.matchUri = new EReg("open\\.spotify\\.com/(?:intl-[a-z-]+/)?(track|episode)/([A-Za-z0-9]+)","");
+	this.main = main;
+	this.player = player;
+};
+client_players_Spotify.__name__ = true;
+client_players_Spotify.loadApi = function(callback) {
+	if(client_players_Spotify.iframeApi != null) {
+		callback();
+		return;
+	}
+	client_players_Spotify.apiCallbacks.push(callback);
+	if(client_players_Spotify.isApiLoading) {
+		return;
+	}
+	client_players_Spotify.isApiLoading = true;
+	window.onSpotifyIframeApiReady = function(api) {
+		client_players_Spotify.iframeApi = api;
+		while(client_players_Spotify.apiCallbacks.length > 0) (client_players_Spotify.apiCallbacks.shift())();
+	};
+	var script = window.document.createElement("script");
+	script.src = "https://open.spotify.com/embed/iframe-api/v1";
+	window.document.head.appendChild(script);
+};
+client_players_Spotify.prototype = {
+	getPlayerType: function() {
+		return "SpotifyType";
+	}
+	,isSupportedLink: function(url) {
+		return this.matchUri.match(url);
+	}
+	,spotifyUri: function(url) {
+		this.matchUri.match(url);
+		return "spotify:" + this.matchUri.matched(1) + ":" + this.matchUri.matched(2);
+	}
+	,getVideoData: function(data,callback) {
+		if(!this.matchUri.match(data.url)) {
+			callback({ duration : 0});
+			return;
+		}
+		var http = new haxe_http_HttpJs("/api/spotify/media?kind=" + this.matchUri.matched(1) + "&id=" + this.matchUri.matched(2));
+		http.onData = function(text) {
+			try {
+				var json = JSON.parse(text);
+				var duration = json.duration;
+				if(duration > 0) {
+					callback({ duration : duration, title : json.title});
+					return;
+				}
+				callback({ duration : 0});
+			} catch( _g ) {
+				callback({ duration : 0});
+			}
+		};
+		http.onError = function(msg) {
+			callback({ duration : 0});
+		};
+		http.request();
+	}
+	,loadVideo: function(item) {
+		var _gthis = this;
+		client_players_Spotify.loadApi(function() {
+			_gthis.removeVideo();
+			_gthis.isLoaded = false;
+			_gthis.isPausedState = true;
+			_gthis.hasStarted = false;
+			_gthis.lastPositionMs = 0;
+			_gthis.lastUpdateStamp = HxOverrides.now() / 1000;
+			var inner = window.document.createElement("div");
+			var tmp = window.document.createElement("div");
+			_gthis.video = tmp;
+			_gthis.video.id = "videoplayer";
+			_gthis.video.classList.add("spotify-player");
+			_gthis.video.appendChild(inner);
+			_gthis.playerEl.appendChild(_gthis.video);
+			client_players_Spotify.iframeApi.createController(inner,{ uri : _gthis.spotifyUri(item.url), width : "100%", height : 352},function(embedController) {
+				_gthis.controller = embedController;
+				embedController.addListener("ready",function() {
+					_gthis.isLoaded = true;
+					_gthis.player.onCanBePlayed();
+				});
+				return embedController.addListener("playback_update",function(e) {
+					var tmp = e == null ? null : e.data;
+					var data = tmp != null ? tmp : { };
+					var position = data.position;
+					var paused = data.isPaused;
+					if(position != null) {
+						_gthis.lastPositionMs = position;
+						_gthis.lastUpdateStamp = HxOverrides.now() / 1000;
+					}
+					if(paused != null && paused != _gthis.isPausedState) {
+						_gthis.isPausedState = paused;
+						if(paused) {
+							_gthis.player.onPause();
+						} else {
+							_gthis.hasStarted = true;
+							_gthis.player.onPlay();
+						}
+					}
+				});
+			});
+		});
+	}
+	,removeVideo: function() {
+		if(this.video == null) {
+			return;
+		}
+		this.isLoaded = false;
+		if(this.controller != null) {
+			this.controller.destroy();
+		}
+		this.controller = null;
+		if(this.playerEl.contains(this.video)) {
+			this.playerEl.removeChild(this.video);
+		}
+		this.video = null;
+	}
+	,isVideoLoaded: function() {
+		return this.isLoaded;
+	}
+	,play: function() {
+		if(this.controller == null) {
+			return;
+		}
+		if(this.hasStarted) {
+			this.controller.resume();
+		} else {
+			this.controller.play();
+		}
+	}
+	,pause: function() {
+		if(this.controller == null) {
+			return;
+		}
+		this.controller.pause();
+	}
+	,isPaused: function() {
+		return this.isPausedState;
+	}
+	,getTime: function() {
+		var positionMs = this.lastPositionMs;
+		if(!this.isPausedState) {
+			positionMs += (HxOverrides.now() / 1000 - this.lastUpdateStamp) * 1000;
+		}
+		return positionMs / 1000;
+	}
+	,setTime: function(time) {
+		if(this.controller == null) {
+			return;
+		}
+		this.controller.seek(time);
+		this.lastPositionMs = time * 1000;
+		this.lastUpdateStamp = HxOverrides.now() / 1000;
+	}
+	,getPlaybackRate: function() {
+		return 1;
+	}
+	,setPlaybackRate: function(rate) {
+	}
+	,getVolume: function() {
+		return 1;
+	}
+	,setVolume: function(volume) {
+	}
+	,unmute: function() {
+	}
+};
 var client_players_Streamable = function(main,player) {
 	this.matchBadStreamableId = new EReg("[^0-9A-z-_]","g");
 	this.matchStreamable = new EReg("streamable\\.com/(.+)","g");
@@ -5222,6 +5451,511 @@ client_players_Streamable.prototype = $extend(client_players_Raw.prototype,{
 		http.request();
 	}
 });
+var client_players_TikTok = function(main,player) {
+	this.duration = 0.0;
+	this.lastTimeStamp = 0.0;
+	this.currentTime = 0.0;
+	this.isPausedState = true;
+	this.isLoaded = false;
+	this.playerEl = window.document.querySelector("#ytapiplayer");
+	this.matchPlayerUrl = new EReg("tiktok\\.com/player/v1/(\\d+)","");
+	this.matchVideo = new EReg("tiktok\\.com/@[\\w.-]+/video/(\\d+)","");
+	this.main = main;
+	this.player = player;
+};
+client_players_TikTok.__name__ = true;
+client_players_TikTok.prototype = {
+	getPlayerType: function() {
+		return "TikTokType";
+	}
+	,isSupportedLink: function(url) {
+		if(!this.matchVideo.match(url)) {
+			return this.matchPlayerUrl.match(url);
+		} else {
+			return true;
+		}
+	}
+	,extractVideoId: function(url) {
+		if(this.matchVideo.match(url)) {
+			return this.matchVideo.matched(1);
+		}
+		if(this.matchPlayerUrl.match(url)) {
+			return this.matchPlayerUrl.matched(1);
+		}
+		return "";
+	}
+	,playerUrl: function(id,autoplay) {
+		var mute = this.main.isAutoplayAllowed() ? "0" : "1";
+		return "https://www.tiktok.com" + "/player/v1/" + id + "?autoplay=" + (autoplay ? "1" : "0") + "&muted=" + mute + "&controls=1&rel=0&description=0&loop=0";
+	}
+	,getVideoData: function(data,callback) {
+		var _gthis = this;
+		var id = this.extractVideoId(data.url);
+		if(id == "") {
+			callback({ duration : 0});
+			return;
+		}
+		this.getOembedTitle(data.url,function(title) {
+			_gthis.probeDuration(id,function(foundDuration) {
+				if(foundDuration <= 0) {
+					callback({ duration : 0});
+					return;
+				}
+				var tmp = title;
+				callback({ duration : foundDuration, title : tmp != null ? tmp : "TikTok"});
+			});
+		});
+	}
+	,getOembedTitle: function(url,callback) {
+		var http = new haxe_http_HttpJs("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
+		http.onData = function(text) {
+			try {
+				var json = JSON.parse(text);
+				var title = json.title;
+				if(title == null || title.length == 0) {
+					callback(json.author_name != null ? "TikTok by " + json.author_name : null);
+					return;
+				}
+				callback(title.length > 80 ? HxOverrides.substr(title,0,77) + "..." : title);
+			} catch( _g ) {
+				callback(null);
+			}
+		};
+		http.onError = function(msg) {
+			callback(null);
+		};
+		http.request();
+	}
+	,probeDuration: function(id,callback) {
+		var probe = window.document.createElement("iframe");
+		probe.style.display = "none";
+		probe.src = "https://www.tiktok.com" + "/player/v1/" + id + "?autoplay=1&muted=1&controls=0";
+		var done = false;
+		var listener = null;
+		var finish = function(result) {
+			if(done) {
+				return;
+			}
+			done = true;
+			window.removeEventListener("message",listener);
+			if(window.document.body.contains(probe)) {
+				window.document.body.removeChild(probe);
+			}
+			callback(result);
+		};
+		listener = function(e) {
+			if(e.source != probe.contentWindow) {
+				return;
+			}
+			var data = e.data;
+			if(data == null || data.type == null) {
+				return;
+			}
+			var tmp = data.value;
+			var foundDuration = (tmp != null ? tmp : { }).duration;
+			if(foundDuration != null && foundDuration > 0) {
+				finish(foundDuration);
+			}
+		};
+		window.addEventListener("message",listener);
+		window.document.body.appendChild(probe);
+		haxe_Timer.delay(function() {
+			finish(0);
+		},12000);
+	}
+	,postToPlayer: function(type,value) {
+		if(this.iframe == null || this.iframe.contentWindow == null) {
+			return;
+		}
+		var msg = { type : type, "x-tiktok-player" : true};
+		if(value != null) {
+			msg.value = value;
+		}
+		this.iframe.contentWindow.postMessage(msg,"https://www.tiktok.com");
+	}
+	,loadVideo: function(item) {
+		var _gthis = this;
+		this.removeVideo();
+		this.isLoaded = false;
+		this.isPausedState = true;
+		this.currentTime = 0;
+		this.duration = item.duration;
+		var id = this.extractVideoId(item.url);
+		this.video = window.document.createElement("div");
+		this.video.id = "videoplayer";
+		this.video.classList.add("tiktok-player");
+		this.iframe = window.document.createElement("iframe");
+		this.iframe.setAttribute("allow","autoplay; fullscreen");
+		this.iframe.src = this.playerUrl(id,true);
+		this.video.appendChild(this.iframe);
+		this.playerEl.appendChild(this.video);
+		this.messageListener = function(e) {
+			if(_gthis.iframe == null || e.source != _gthis.iframe.contentWindow) {
+				return;
+			}
+			var data = e.data;
+			if(data == null || data.type == null) {
+				return;
+			}
+			switch(data.type) {
+			case "onCurrentTime":
+				var tmp = data.value;
+				var time = (tmp != null ? tmp : { }).currentTime;
+				if(time != null) {
+					_gthis.currentTime = time;
+					_gthis.lastTimeStamp = HxOverrides.now() / 1000;
+				}
+				break;
+			case "onPlayerReady":
+				if(!_gthis.isLoaded) {
+					_gthis.isLoaded = true;
+					_gthis.player.onCanBePlayed();
+				}
+				break;
+			case "onStateChange":
+				var state = data.value;
+				if(state != null) {
+					switch(state) {
+					case 1:
+						if(!_gthis.isLoaded) {
+							_gthis.isLoaded = true;
+							_gthis.player.onCanBePlayed();
+						}
+						_gthis.isPausedState = false;
+						_gthis.player.onPlay();
+						break;
+					case 2:
+						_gthis.isPausedState = true;
+						_gthis.player.onPause();
+						break;
+					default:
+					}
+				}
+				break;
+			default:
+			}
+		};
+		window.addEventListener("message",this.messageListener);
+	}
+	,removeVideo: function() {
+		if(this.video == null) {
+			return;
+		}
+		this.isLoaded = false;
+		if(this.messageListener != null) {
+			window.removeEventListener("message",this.messageListener);
+			this.messageListener = null;
+		}
+		if(this.playerEl.contains(this.video)) {
+			this.playerEl.removeChild(this.video);
+		}
+		this.video = null;
+		this.iframe = null;
+	}
+	,isVideoLoaded: function() {
+		return this.isLoaded;
+	}
+	,play: function() {
+		this.postToPlayer("play");
+	}
+	,pause: function() {
+		this.postToPlayer("pause");
+	}
+	,isPaused: function() {
+		return this.isPausedState;
+	}
+	,getTime: function() {
+		if(this.isPausedState) {
+			return this.currentTime;
+		}
+		return this.currentTime + (HxOverrides.now() / 1000 - this.lastTimeStamp);
+	}
+	,setTime: function(time) {
+		this.postToPlayer("seekTo",time);
+		this.currentTime = time;
+		this.lastTimeStamp = HxOverrides.now() / 1000;
+	}
+	,getPlaybackRate: function() {
+		return 1;
+	}
+	,setPlaybackRate: function(rate) {
+	}
+	,getVolume: function() {
+		return 1;
+	}
+	,setVolume: function(volume) {
+	}
+	,unmute: function() {
+		this.postToPlayer("unMute");
+	}
+};
+var client_players_Twitch = function(main,player) {
+	this.isPausedState = false;
+	this.isLoaded = false;
+	this.playerEl = window.document.querySelector("#ytapiplayer");
+	this.matchChannel = new EReg("^(?:https?://)?(?:www\\.|m\\.)?twitch\\.tv/([A-Za-z0-9_]{2,25})/?(?:\\?.*)?$","");
+	this.matchClip = new EReg("(?:clips\\.twitch\\.tv/(?!embed\\b)|twitch\\.tv/\\w+/clip/)([A-Za-z0-9_-]+)","");
+	this.matchVod = new EReg("twitch\\.tv/videos/(\\d+)","");
+	this.main = main;
+	this.player = player;
+};
+client_players_Twitch.__name__ = true;
+client_players_Twitch.loadApi = function(callback) {
+	if(client_players_Twitch.isApiLoaded) {
+		callback();
+		return;
+	}
+	client_players_Twitch.apiCallbacks.push(callback);
+	if(client_players_Twitch.isApiLoading) {
+		return;
+	}
+	client_players_Twitch.isApiLoading = true;
+	var script = window.document.createElement("script");
+	script.src = "https://player.twitch.tv/js/embed/v1.js";
+	script.onload = function() {
+		client_players_Twitch.isApiLoaded = true;
+		while(client_players_Twitch.apiCallbacks.length > 0) (client_players_Twitch.apiCallbacks.shift())();
+	};
+	window.document.head.appendChild(script);
+};
+client_players_Twitch.prototype = {
+	getPlayerType: function() {
+		return "TwitchType";
+	}
+	,isSupportedLink: function(url) {
+		if(this.matchVod.match(url)) {
+			return true;
+		}
+		if(this.matchClip.match(url)) {
+			return true;
+		}
+		if(this.isChannelLink(url)) {
+			return true;
+		}
+		return false;
+	}
+	,isChannelLink: function(url) {
+		if(!this.matchChannel.match(url)) {
+			return false;
+		}
+		var name = this.matchChannel.matched(1).toLowerCase();
+		if(name != "videos" && name != "directory") {
+			return name != "downloads";
+		} else {
+			return false;
+		}
+	}
+	,getVideoData: function(data,callback) {
+		var _gthis = this;
+		if(this.matchVod.match(data.url)) {
+			var id = this.matchVod.matched(1);
+			this.serverMediaInfo("video=" + id,function(info) {
+				if(info != null && info.duration > 0) {
+					callback({ duration : info.duration, title : info.title});
+					return;
+				}
+				_gthis.probeVodDuration(id,callback);
+			});
+			return;
+		}
+		if(this.matchClip.match(data.url)) {
+			var id1 = this.matchClip.matched(1);
+			this.serverMediaInfo("clip=" + id1,function(info) {
+				var hostname = $global.location.hostname;
+				var tmp = info != null ? info.duration : null;
+				var tmp1 = info != null ? info.title : null;
+				callback({ duration : (tmp != null ? tmp : 30.0) + 1, title : tmp1 != null ? tmp1 : "Twitch clip", url : "<iframe src=\"https://clips.twitch.tv/embed?clip=" + id1 + "&parent=" + hostname + "&autoplay=true\" frameborder=\"0\" allowfullscreen allow=\"autoplay\"></iframe>", playerType : "IframeType"});
+			});
+			return;
+		}
+		if(this.isChannelLink(data.url)) {
+			var channel = this.matchChannel.matched(1).toLowerCase();
+			this.serverMediaInfo("channel=" + channel,function(info) {
+				var tmp = info != null ? info.title : null;
+				callback({ duration : 356400, title : tmp != null ? tmp : "Twitch: " + channel});
+			});
+			return;
+		}
+		callback({ duration : 0});
+	}
+	,serverMediaInfo: function(query,callback) {
+		var http = new haxe_http_HttpJs("/api/twitch/media?" + query);
+		http.onData = function(text) {
+			try {
+				callback(JSON.parse(text));
+			} catch( _g ) {
+				callback(null);
+			}
+		};
+		http.onError = function(msg) {
+			callback(null);
+		};
+		http.request();
+	}
+	,probeVodDuration: function(id,callback) {
+		var _gthis = this;
+		client_players_Twitch.loadApi(function() {
+			var probe = window.document.createElement("div");
+			probe.id = "twitch-probe-player";
+			probe.style.display = "none";
+			_gthis.playerEl.appendChild(probe);
+			var options = { video : id, width : 64, height : 36, muted : true, autoplay : false, parent : [$global.location.hostname]};
+			var tempPlayer = new window.Twitch.Player(probe.id, options);
+			var done = false;
+			var finish = function(duration) {
+				if(done) {
+					return;
+				}
+				done = true;
+				if(_gthis.playerEl.contains(probe)) {
+					_gthis.playerEl.removeChild(probe);
+				}
+				if(duration > 0) {
+					callback({ duration : duration, title : "Twitch VOD"});
+				} else {
+					callback({ duration : 0});
+				}
+			};
+			tempPlayer.addEventListener("ready",function() {
+				return haxe_Timer.delay(function() {
+					var tmp = tempPlayer.getDuration();
+					finish(tmp != null ? tmp : 0);
+				},500);
+			});
+			haxe_Timer.delay(function() {
+				finish(0);
+			},10000);
+		});
+	}
+	,loadVideo: function(item) {
+		var _gthis = this;
+		client_players_Twitch.loadApi(function() {
+			_gthis.removeVideo();
+			_gthis.isLoaded = false;
+			var tmp = window.document.createElement("div");
+			_gthis.video = tmp;
+			_gthis.video.id = "videoplayer";
+			_gthis.playerEl.appendChild(_gthis.video);
+			var options = { width : "100%", height : "100%", muted : !_gthis.main.isAutoplayAllowed(), autoplay : true, parent : [$global.location.hostname]};
+			if(_gthis.matchVod.match(item.url)) {
+				options.video = _gthis.matchVod.matched(1);
+			} else if(_gthis.isChannelLink(item.url)) {
+				options.channel = _gthis.matchChannel.matched(1).toLowerCase();
+			}
+			_gthis.twitch = new window.Twitch.Player(_gthis.video.id, options);
+			_gthis.twitch.addEventListener("ready",function() {
+				if(_gthis.main.lastState.paused) {
+					_gthis.twitch.pause();
+				}
+				_gthis.isLoaded = true;
+				_gthis.player.onCanBePlayed();
+			});
+			_gthis.twitch.addEventListener("play",function() {
+				_gthis.isPausedState = false;
+				if(!_gthis.isLoaded) {
+					_gthis.isLoaded = true;
+					_gthis.player.onCanBePlayed();
+				}
+				_gthis.player.onPlay();
+			});
+			_gthis.twitch.addEventListener("pause",function() {
+				_gthis.isPausedState = true;
+				_gthis.player.onPause();
+			});
+			_gthis.twitch.addEventListener("seek",function() {
+				_gthis.player.onSetTime();
+			});
+		});
+	}
+	,removeVideo: function() {
+		if(this.video == null) {
+			return;
+		}
+		this.isLoaded = false;
+		if(this.twitch != null && this.twitch.destroy != null) {
+			this.twitch.destroy();
+		}
+		this.twitch = null;
+		if(this.playerEl.contains(this.video)) {
+			this.playerEl.removeChild(this.video);
+		}
+		this.video = null;
+	}
+	,isVideoLoaded: function() {
+		return this.isLoaded;
+	}
+	,play: function() {
+		if(this.twitch == null) {
+			return;
+		}
+		this.twitch.play();
+	}
+	,pause: function() {
+		if(this.twitch == null) {
+			return;
+		}
+		this.twitch.pause();
+	}
+	,isPaused: function() {
+		if(this.twitch == null) {
+			return this.isPausedState;
+		}
+		var paused = this.twitch.isPaused();
+		if(paused != null) {
+			return paused;
+		} else {
+			return this.isPausedState;
+		}
+	}
+	,getTime: function() {
+		if(this.twitch == null) {
+			return 0;
+		}
+		var time = this.twitch.getCurrentTime();
+		if(time != null) {
+			return time;
+		} else {
+			return 0;
+		}
+	}
+	,setTime: function(time) {
+		if(this.twitch == null) {
+			return;
+		}
+		this.twitch.seek(time);
+	}
+	,getPlaybackRate: function() {
+		return 1;
+	}
+	,setPlaybackRate: function(rate) {
+	}
+	,getVolume: function() {
+		if(this.twitch == null) {
+			return 1;
+		}
+		if(this.twitch.getMuted() == true) {
+			return 0;
+		}
+		var volume = this.twitch.getVolume();
+		if(volume != null) {
+			return volume;
+		} else {
+			return 1;
+		}
+	}
+	,setVolume: function(volume) {
+		if(this.twitch == null) {
+			return;
+		}
+		this.twitch.setVolume(volume);
+	}
+	,unmute: function() {
+		if(this.twitch == null) {
+			return;
+		}
+		this.twitch.setMuted(false);
+	}
+};
 var client_players_Vk = function(main,player) {
 	this.matchIds = new EReg("video(-?[0-9]+)_([0-9]+)","g");
 	this.matchVk = new EReg("(vk.com/video|vkvideo)","g");
@@ -6506,6 +7240,11 @@ client_Settings.isSupported = false;
 client_TwitchChat.defaultColors = ["#FF0000","#0000FF","#00FF00","#B22222","#FF7F50","#9ACD32","#FF4500","#2E8B57","#DAA520","#D2691E","#5F9EA0","#1E90FF","#FF69B4","#8A2BE2","#00FF7F"];
 client_Utils.isMacSafari = client_Utils._isMacSafari();
 client_players_RawSubs.assTimeStamp = new EReg("([0-9]+):([0-9][0-9]):([0-9][0-9]).([0-9][0-9])","");
+client_players_Spotify.isApiLoading = false;
+client_players_Spotify.apiCallbacks = [];
+client_players_Twitch.isApiLoaded = false;
+client_players_Twitch.isApiLoading = false;
+client_players_Twitch.apiCallbacks = [];
 haxe_crypto_Base64.CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 haxe_crypto_Base64.BYTES = haxe_io_Bytes.ofString(haxe_crypto_Base64.CHARS);
 js_youtube_Youtube.isLoadedAPI = false;

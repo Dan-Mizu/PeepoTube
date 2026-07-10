@@ -6,9 +6,13 @@ import Types.VideoDataRequest;
 import Types.VideoItem;
 import client.Main.getEl;
 import client.players.Iframe;
+import client.players.Instagram;
 import client.players.Peertube;
 import client.players.Raw;
+import client.players.Spotify;
 import client.players.Streamable;
+import client.players.TikTok;
+import client.players.Twitch;
 import client.players.Vk;
 import client.players.Youtube;
 import haxe.Http;
@@ -49,6 +53,10 @@ class Player {
 			new Vk(main, this),
 			new Streamable(main, this),
 			new Peertube(main, this),
+			new Twitch(main, this),
+			new Spotify(main, this),
+			new TikTok(main, this),
+			new Instagram(main, this),
 		];
 		iframePlayer = new Iframe(main, this);
 		rawPlayer = new Raw(main, this);

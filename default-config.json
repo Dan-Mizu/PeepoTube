@@ -6,6 +6,7 @@
 	"serverChatHistory": 200,
 	"totalVideoLimit": 0,
 	"userVideoLimit": 0,
+	"allowFileUploads": false,
 	"requestLeaderOnPause": false,
 	"unpauseWithoutLeader": false,
 	"localAdmins": true,

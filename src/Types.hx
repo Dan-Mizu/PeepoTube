@@ -7,6 +7,9 @@ enum abstract PlayerType(String) {
 	var YoutubeType;
 	var VkType;
 	var IframeType;
+	var TwitchType;
+	var SpotifyType;
+	var TikTokType;
 }
 
 typedef VideoDataRequest = {
@@ -75,6 +78,7 @@ typedef Config = {
 	maxMessageLength:Int,
 	totalVideoLimit:Int,
 	userVideoLimit:Int,
+	?allowFileUploads:Bool,
 	requestLeaderOnPause:Bool,
 	unpauseWithoutLeader:Bool,
 	templateUrl:String,

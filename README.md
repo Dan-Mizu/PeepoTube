@@ -30,11 +30,17 @@ Everything below is inherited from upstream SyncTube.
 
 ## Supported players
 - Youtube (videos, shorts, streams and playlists)
+- **Twitch** (VODs and live channels synced; clips embed with real duration)
+- **Spotify** (tracks and podcast episodes with album art; viewers signed into Spotify get full tracks, others get the 30s preview)
+- **TikTok** (synced through the embed player api)
+- **Instagram** (reels/posts as embeds, no sync — instagram has no playback api)
 - [Streamable](https://streamable.com)
 - [VK](https://vk.com/video)
 - [Peertube](https://joinpeertube.org) (with `pt:` url prefix)
 - Raw mp4 videos and m3u8 playlists (or any other media format supported in browser)
 - Iframes (without sync)
+
+File uploads are disabled by default (`"allowFileUploads": true` in `user/config.json` re-enables them).
 
 ## Setup
 - Open `4200` port in your router settings (port is customizable)

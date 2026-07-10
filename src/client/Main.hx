@@ -953,6 +953,8 @@ class Main {
 		login.maxLength = config.maxLoginLength;
 		final form:InputElement = getEl("#chatline");
 		form.maxLength = config.maxMessageLength;
+		getEl("#mediaurl-upload").style.display =
+			config.allowFileUploads == true ? "" : "none";
 
 		filters.resize(0);
 		for (filter in config.filters) {

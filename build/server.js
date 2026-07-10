@@ -210,6 +210,13 @@ EReg.prototype = {
 			throw haxe_Exception.thrown("EReg::matched");
 		}
 	}
+	,matchedRight: function() {
+		if(this.r.m == null) {
+			throw haxe_Exception.thrown("No string matched");
+		}
+		var sz = this.r.m.index + this.r.m[0].length;
+		return HxOverrides.substr(this.r.s,sz,this.r.s.length - sz);
+	}
 	,matchedPos: function() {
 		if(this.r.m == null) {
 			throw haxe_Exception.thrown("No string matched");
@@ -908,7 +915,7 @@ JsonParser_$237c3c85cf00342dfb7f01e6a6157d10.prototype = $extend(json2object_rea
 		this.value = null;
 	}
 	,loadJsonString: function(s,pos,variable) {
-		this.value = this.loadString(s,pos,variable,["RawType","YoutubeType","VkType","IframeType"],"RawType");
+		this.value = this.loadString(s,pos,variable,["RawType","YoutubeType","VkType","IframeType","TwitchType","SpotifyType","TikTokType"],"RawType");
 	}
 	,__class__: JsonParser_$237c3c85cf00342dfb7f01e6a6157d10
 });
@@ -2691,7 +2698,7 @@ JsonParser_$fa535ffb25e1fd20341652f9be21e06e.__name__ = true;
 JsonParser_$fa535ffb25e1fd20341652f9be21e06e.__super__ = json2object_reader_BaseParser;
 JsonParser_$fa535ffb25e1fd20341652f9be21e06e.prototype = $extend(json2object_reader_BaseParser.prototype,{
 	onIncorrectType: function(pos,variable) {
-		this.errors.push(json2object_Error.IncorrectType(variable,"{ youtubePlaylistLimit : Int, youtubeApiKey : String, userVideoLimit : Int, unpauseWithoutLeader : Bool, totalVideoLimit : Int, templateUrl : String, ?serverVersion : Null<Int>, ?salt : Null<String>, requestLeaderOnPause : Bool, port : Int, permissions : Permissions, maxMessageLength : Int, maxLoginLength : Int, ?isVerbose : Null<Bool>, filters : Array<Filter>, emotes : Array<Emote>, channelName : String }",pos));
+		this.errors.push(json2object_Error.IncorrectType(variable,"{ youtubePlaylistLimit : Int, youtubeApiKey : String, userVideoLimit : Int, unpauseWithoutLeader : Bool, totalVideoLimit : Int, templateUrl : String, ?serverVersion : Null<Int>, ?salt : Null<String>, requestLeaderOnPause : Bool, port : Int, permissions : Permissions, maxMessageLength : Int, maxLoginLength : Int, ?isVerbose : Null<Bool>, filters : Array<Filter>, emotes : Array<Emote>, channelName : String, ?allowFileUploads : Null<Bool> }",pos));
 		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
 	}
 	,loadJsonNull: function(pos,variable) {
@@ -2699,13 +2706,16 @@ JsonParser_$fa535ffb25e1fd20341652f9be21e06e.prototype = $extend(json2object_rea
 	}
 	,loadJsonObject: function(o,pos,variable) {
 		var assigned = new haxe_ds_StringMap();
-		this.objectSetupAssign(assigned,["channelName","emotes","filters","isVerbose","maxLoginLength","maxMessageLength","permissions","port","requestLeaderOnPause","salt","serverVersion","templateUrl","totalVideoLimit","unpauseWithoutLeader","userVideoLimit","youtubeApiKey","youtubePlaylistLimit"],[false,false,false,true,false,false,false,false,false,true,true,false,false,false,false,false,false]);
+		this.objectSetupAssign(assigned,["allowFileUploads","channelName","emotes","filters","isVerbose","maxLoginLength","maxMessageLength","permissions","port","requestLeaderOnPause","salt","serverVersion","templateUrl","totalVideoLimit","unpauseWithoutLeader","userVideoLimit","youtubeApiKey","youtubePlaylistLimit"],[true,false,false,false,true,false,false,false,false,false,true,true,false,false,false,false,false,false]);
 		this.value = this.getAuto();
 		var _g = 0;
 		while(_g < o.length) {
 			var field = o[_g];
 			++_g;
 			switch(field.name) {
+			case "allowFileUploads":
+				this.value.allowFileUploads = this.loadObjectField(($_=new JsonParser_$f55acea3678203c700715b781ad1ef0c(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"allowFileUploads",assigned,this.value.allowFileUploads,pos);
+				break;
 			case "channelName":
 				this.value.channelName = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"channelName",assigned,this.value.channelName,pos);
 				break;
@@ -2764,7 +2774,7 @@ JsonParser_$fa535ffb25e1fd20341652f9be21e06e.prototype = $extend(json2object_rea
 		this.objectErrors(assigned,pos);
 	}
 	,getAuto: function() {
-		return { channelName : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), emotes : new JsonParser_$b228e2c506a1d2b95c8332e07c38b0f2([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), filters : new JsonParser_$4152afa9599cfde83ddff5d84d1707c8([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isVerbose : new JsonParser_$f55acea3678203c700715b781ad1ef0c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), maxLoginLength : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), maxMessageLength : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), permissions : new JsonParser_$d08ccf52b4cdd08e41cfb99ec42e0b29([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), port : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), requestLeaderOnPause : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), salt : new JsonParser_$ddce6d3de223cb2759be5c48797abca5([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), serverVersion : new JsonParser_$fce7124f52c7d8d1f8ed39d333573e17([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), templateUrl : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), totalVideoLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), unpauseWithoutLeader : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), userVideoLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), youtubeApiKey : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), youtubePlaylistLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
+		return { allowFileUploads : new JsonParser_$f55acea3678203c700715b781ad1ef0c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), channelName : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), emotes : new JsonParser_$b228e2c506a1d2b95c8332e07c38b0f2([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), filters : new JsonParser_$4152afa9599cfde83ddff5d84d1707c8([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isVerbose : new JsonParser_$f55acea3678203c700715b781ad1ef0c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), maxLoginLength : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), maxMessageLength : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), permissions : new JsonParser_$d08ccf52b4cdd08e41cfb99ec42e0b29([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), port : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), requestLeaderOnPause : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), salt : new JsonParser_$ddce6d3de223cb2759be5c48797abca5([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), serverVersion : new JsonParser_$fce7124f52c7d8d1f8ed39d333573e17([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), templateUrl : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), totalVideoLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), unpauseWithoutLeader : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), userVideoLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), youtubeApiKey : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), youtubePlaylistLimit : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
 	}
 	,__class__: JsonParser_$fa535ffb25e1fd20341652f9be21e06e
 });
@@ -4537,6 +4547,9 @@ var server_HttpServer = function(main,config) {
 	this.matchVarString = new EReg("\\${([A-z_]+)}","g");
 	this.matchLang = new EReg("^[A-z]+","");
 	this.roomCreationTimes = new haxe_ds_StringMap();
+	this.matchSpotifyName = new EReg("\"name\":\"((?:[^\"\\\\]|\\\\.)*)\"","");
+	this.matchSpotifyDuration = new EReg("\"duration\":(\\d+)","");
+	this.matchSpotifyId = new EReg("^[A-Za-z0-9]{10,30}$","");
 	this.uploadingFilesLastChunks = new haxe_ds_StringMap();
 	this.uploadingFilesSizes = new haxe_ds_StringMap();
 	this.CHUNK_SIZE = 5242880;
@@ -4571,6 +4584,14 @@ server_HttpServer.prototype = {
 			this.serveEmotes(url,res);
 			return;
 		}
+		if(req.method == "GET" && url.pathname == "/api/twitch/media") {
+			this.serveTwitchMedia(url,res);
+			return;
+		}
+		if(req.method == "GET" && url.pathname == "/api/spotify/media") {
+			this.serveSpotifyMedia(url,res);
+			return;
+		}
 		if(req.method != "POST") {
 			var redirect = this.getRoomRedirect(url.pathname);
 			if(redirect != null) {
@@ -4588,7 +4609,7 @@ server_HttpServer.prototype = {
 		res.setHeader("accept-ranges","bytes");
 		res.setHeader("content-type",this.getMimeType(ext));
 		if(req.method == "POST") {
-			if(this.cache != null) {
+			if(this.cache != null && this.main.config.allowFileUploads == true) {
 				switch(url.pathname) {
 				case "/upload":
 					this.uploadFile(req,res);
@@ -4749,7 +4770,7 @@ server_HttpServer.prototype = {
 			}
 		});
 		stream.on("error",function(err) {
-			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 256, className : "server.HttpServer", methodName : "uploadFile"});
+			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 264, className : "server.HttpServer", methodName : "uploadFile"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File write stream error."});
 			var _this = _gthis.uploadingFilesSizes;
 			if(Object.prototype.hasOwnProperty.call(_this.h,filePath)) {
@@ -4762,7 +4783,7 @@ server_HttpServer.prototype = {
 			_gthis.cache.remove(name);
 		});
 		req.on("error",function(err) {
-			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 263, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
+			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 271, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
 			stream.destroy();
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File request error."});
 			var _this = _gthis.uploadingFilesSizes;
@@ -4791,7 +4812,7 @@ server_HttpServer.prototype = {
 			var jsonParser = new JsonParser_$f3c29c0813c93ee49a61ccf072b8a177();
 			var jsonData = jsonParser.fromJson(body);
 			if(jsonParser.errors.length > 0) {
-				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 289, className : "server.HttpServer", methodName : "finishSetup"});
+				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 297, className : "server.HttpServer", methodName : "finishSetup"});
 				tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ success : false, errors : []});
 				return;
 			}
@@ -4855,6 +4876,87 @@ server_HttpServer.prototype = {
 		}
 		tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ emotes : emotes});
 	}
+	,serveTwitchMedia: function(url,res) {
+		var vodId = url.searchParams.get("video");
+		if(vodId != null) {
+			server_twitch_TwitchApi.getVodInfo(vodId).then(function(info) {
+				if(info == null) {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,404),{ error : "Not found."});
+				} else {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),info);
+				}
+			});
+			return;
+		}
+		var clipId = url.searchParams.get("clip");
+		if(clipId != null) {
+			server_twitch_TwitchApi.getClipInfo(clipId).then(function(info) {
+				if(info == null) {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,404),{ error : "Not found."});
+				} else {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),info);
+				}
+			});
+			return;
+		}
+		var channel = url.searchParams.get("channel");
+		if(channel != null) {
+			server_twitch_TwitchApi.getStreamInfo(channel).then(function(info) {
+				if(info == null) {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,404),{ error : "Not found."});
+				} else {
+					tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),info);
+				}
+			});
+			return;
+		}
+		tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ error : "Pass video, clip or channel."});
+	}
+	,serveSpotifyMedia: function(url,res) {
+		var _gthis = this;
+		var kind;
+		var tmp = url.searchParams.get("kind");
+		kind = tmp != null ? tmp : "track";
+		var id;
+		var tmp = url.searchParams.get("id");
+		id = tmp != null ? tmp : "";
+		if(kind != "track" && kind != "episode" || !this.matchSpotifyId.match(id)) {
+			tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ error : "Pass kind=track|episode and id."});
+			return;
+		}
+		var request = fetch(("https://open.spotify.com/embed/" + kind + "/" + id), { headers : { "User-Agent" : "Mozilla/5.0"}}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+		request.then(function(html) {
+			if(!_gthis.matchSpotifyDuration.match(html)) {
+				tools_HttpServerTools.json(tools_HttpServerTools.status(res,404),{ error : "No duration found."});
+				return;
+			}
+			var durationMs = parseFloat(_gthis.matchSpotifyDuration.matched(1));
+			var names = [];
+			var rest = html;
+			while(names.length < 2 && _gthis.matchSpotifyName.match(rest)) {
+				try {
+					names.push(JSON.parse("\"" + _gthis.matchSpotifyName.matched(1) + "\""));
+				} catch( _g ) {
+				}
+				rest = _gthis.matchSpotifyName.matchedRight();
+			}
+			var title;
+			switch(names.length) {
+			case 0:
+				title = "Spotify";
+				break;
+			case 1:
+				title = names[0];
+				break;
+			default:
+				title = "" + names[1] + " — " + names[0];
+			}
+			tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ title : title, duration : durationMs / 1000});
+		}).catch(function(err) {
+			haxe_Log.trace("Spotify embed scrape failed for " + kind + "/" + id + ": " + err,{ fileName : "src/server/HttpServer.hx", lineNumber : 446, className : "server.HttpServer", methodName : "serveSpotifyMedia"});
+			return tools_HttpServerTools.json(tools_HttpServerTools.status(res,502),{ error : "Spotify lookup failed."});
+		});
+	}
 	,createRoom: function(req,res) {
 		var _gthis = this;
 		var bodyChunks = [];
@@ -4908,7 +5010,7 @@ server_HttpServer.prototype = {
 			_g.push(now);
 			_gthis.roomCreationTimes.h[ip] = _g;
 			_gthis.main.rooms.createDynamicRoom({ slug : slug, type : "private", name : StringTools.trim(name), isUnlisted : true, passwordHash : password != null && password.length > 0 ? haxe_crypto_Sha256.encode(password + _gthis.main.config.salt) : null});
-			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 421, className : "server.HttpServer", methodName : "createRoom"});
+			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 505, className : "server.HttpServer", methodName : "createRoom"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ slug : slug});
 		});
 	}
@@ -6122,7 +6224,7 @@ server_Room.prototype = {
 			this.checkBan(client);
 			var client1 = client;
 			var client2 = client.uuid;
-			var tmp = { channelName : this.main.config.channelName, emotes : this.main.config.emotes, filters : this.main.config.filters, isVerbose : this.main.config.isVerbose, maxLoginLength : this.main.config.maxLoginLength, maxMessageLength : this.main.config.maxMessageLength, permissions : this.main.config.permissions, port : this.main.config.port, requestLeaderOnPause : this.main.config.requestLeaderOnPause, salt : this.main.config.salt, serverVersion : this.main.config.serverVersion, templateUrl : this.main.config.templateUrl, totalVideoLimit : this.main.config.totalVideoLimit, unpauseWithoutLeader : this.main.config.unpauseWithoutLeader, userVideoLimit : this.main.config.userVideoLimit, youtubeApiKey : this.main.config.youtubeApiKey, youtubePlaylistLimit : this.main.config.youtubePlaylistLimit};
+			var tmp = { allowFileUploads : this.main.config.allowFileUploads, channelName : this.main.config.channelName, emotes : this.main.config.emotes, filters : this.main.config.filters, isVerbose : this.main.config.isVerbose, maxLoginLength : this.main.config.maxLoginLength, maxMessageLength : this.main.config.maxMessageLength, permissions : this.main.config.permissions, port : this.main.config.port, requestLeaderOnPause : this.main.config.requestLeaderOnPause, salt : this.main.config.salt, serverVersion : this.main.config.serverVersion, templateUrl : this.main.config.templateUrl, totalVideoLimit : this.main.config.totalVideoLimit, unpauseWithoutLeader : this.main.config.unpauseWithoutLeader, userVideoLimit : this.main.config.userVideoLimit, youtubeApiKey : this.main.config.youtubeApiKey, youtubePlaylistLimit : this.main.config.youtubePlaylistLimit};
 			var tmp1 = this.messages;
 			var client3 = client.name;
 			var tmp2 = this.clientList();
@@ -8216,6 +8318,73 @@ server_twitch_TwitchApi.getUserByLogin = function(login) {
 		return null;
 	});
 };
+server_twitch_TwitchApi.parseDuration = function(duration) {
+	var total = 0.0;
+	server_twitch_TwitchApi.matchDurationPart.map(duration,function(ereg) {
+		var tmp = Std.parseInt(ereg.matched(1));
+		var value = tmp != null ? tmp : 0;
+		var total1 = total;
+		var total2;
+		switch(ereg.matched(2)) {
+		case "h":
+			total2 = value * 3600;
+			break;
+		case "m":
+			total2 = value * 60;
+			break;
+		default:
+			total2 = value;
+		}
+		total = total1 + total2;
+		return "";
+	});
+	return total;
+};
+server_twitch_TwitchApi.getVodInfo = function(id) {
+	if(!server_twitch_TwitchApi.get_isConfigured()) {
+		return Promise.resolve(null);
+	}
+	return server_twitch_TwitchApi.helix("videos?id=" + id).then(function(data) {
+		var video = data.data[0];
+		if(video == null) {
+			return null;
+		}
+		return { title : video.title, duration : server_twitch_TwitchApi.parseDuration(video.duration)};
+	}).catch(function(err) {
+		haxe_Log.trace("Twitch vod lookup failed for \"" + id + "\": " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 116, className : "server.twitch.TwitchApi", methodName : "getVodInfo"});
+		return null;
+	});
+};
+server_twitch_TwitchApi.getClipInfo = function(id) {
+	if(!server_twitch_TwitchApi.get_isConfigured()) {
+		return Promise.resolve(null);
+	}
+	return server_twitch_TwitchApi.helix("clips?id=" + id).then(function(data) {
+		var clip = data.data[0];
+		if(clip == null) {
+			return null;
+		}
+		return { title : clip.title, duration : clip.duration};
+	}).catch(function(err) {
+		haxe_Log.trace("Twitch clip lookup failed for \"" + id + "\": " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 132, className : "server.twitch.TwitchApi", methodName : "getClipInfo"});
+		return null;
+	});
+};
+server_twitch_TwitchApi.getStreamInfo = function(login) {
+	if(!server_twitch_TwitchApi.get_isConfigured()) {
+		return Promise.resolve(null);
+	}
+	return server_twitch_TwitchApi.helix("streams?user_login=" + login).then(function(data) {
+		var stream = data.data[0];
+		if(stream == null) {
+			return null;
+		}
+		return { title : stream.title, duration : 0.0};
+	}).catch(function(err) {
+		haxe_Log.trace("Twitch stream lookup failed for \"" + login + "\": " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 148, className : "server.twitch.TwitchApi", methodName : "getStreamInfo"});
+		return null;
+	});
+};
 server_twitch_TwitchApi.getBadges = function(roomId) {
 	var map = new haxe_ds_StringMap();
 	if(!server_twitch_TwitchApi.get_isConfigured()) {
@@ -8228,7 +8397,7 @@ server_twitch_TwitchApi.getBadges = function(roomId) {
 	while(_g < _g1) {
 		var i = _g++;
 		result[i] = _this[i].catch(function(err) {
-			haxe_Log.trace("Twitch badges request failed: " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 96, className : "server.twitch.TwitchApi", methodName : "getBadges"});
+			haxe_Log.trace("Twitch badges request failed: " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 161, className : "server.twitch.TwitchApi", methodName : "getBadges"});
 			return null;
 		});
 	}
@@ -9160,6 +9329,7 @@ server_RoomManager.reservedSlugs = ["css","js","img","langs","plugins","proxy","
 server_twitch_EmoteProvider.bttvZeroWidth = ["SoSnowy","IceCold","SantaHat","TopHat","ReinDeer","CandyCane","cvMask","cvHazmat"];
 server_twitch_EmoteProvider.globalCacheTime = 0.0;
 server_twitch_TwitchApi.tokenExpiry = 0.0;
+server_twitch_TwitchApi.matchDurationPart = new EReg("(\\d+)([hms])","g");
 utils_YoutubeUtils.matchId = new EReg("youtube\\.com.*v=([A-z0-9_-]+)","");
 utils_YoutubeUtils.matchShort = new EReg("youtu\\.be/([A-z0-9_-]+)","");
 utils_YoutubeUtils.matchShorts = new EReg("youtube\\.com/shorts/([A-z0-9_-]+)","");

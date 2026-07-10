@@ -93,6 +93,14 @@ class HttpServer {
 			serveEmotes(url, res);
 			return;
 		}
+		if (req.method == "GET" && url.pathname == "/api/twitch/media") {
+			serveTwitchMedia(url, res);
+			return;
+		}
+		if (req.method == "GET" && url.pathname == "/api/spotify/media") {
+			serveSpotifyMedia(url, res);
+			return;
+		}
 		if (req.method != "POST") {
 			final redirect = getRoomRedirect(url.pathname);
 			if (redirect != null) {
@@ -113,7 +121,7 @@ class HttpServer {
 		res.setHeader("content-type", getMimeType(ext));
 
 		if (req.method == "POST") {
-			if (cache != null) {
+			if (cache != null && main.config.allowFileUploads == true) {
 				switch url.pathname {
 					case "/upload-last-chunk":
 						uploadFileLastChunk(req, res);
@@ -362,6 +370,82 @@ class HttpServer {
 			}
 		}
 		res.status(200).json({emotes: emotes});
+	}
+
+	/** Title + duration for twitch vods/clips/streams (player metadata). **/
+	function serveTwitchMedia(url:URL, res:ServerResponse):Void {
+		inline function respond(info:Null<{title:String, ?duration:Float}>):Void {
+			if (info == null) res.status(404).json({error: "Not found."});
+			else res.status(200).json(info);
+		}
+		final vodId = url.searchParams.get("video");
+		if (vodId != null) {
+			server.twitch.TwitchApi.getVodInfo(vodId).then(info -> respond(info));
+			return;
+		}
+		final clipId = url.searchParams.get("clip");
+		if (clipId != null) {
+			server.twitch.TwitchApi.getClipInfo(clipId).then(info -> respond(info));
+			return;
+		}
+		final channel = url.searchParams.get("channel");
+		if (channel != null) {
+			server.twitch.TwitchApi.getStreamInfo(channel).then(info -> respond(info));
+			return;
+		}
+		res.status(400).json({error: "Pass video, clip or channel."});
+	}
+
+	final matchSpotifyId = ~/^[A-Za-z0-9]{10,30}$/;
+	final matchSpotifyDuration = ~/"duration":(\d+)/;
+	final matchSpotifyName = ~/"name":"((?:[^"\\]|\\.)*)"/;
+
+	/**
+		Title + duration for spotify tracks/episodes, scraped from the public
+		embed page (the oembed api has no duration and the iframe api only
+		reports it after user interaction).
+	**/
+	function serveSpotifyMedia(url:URL, res:ServerResponse):Void {
+		final kind = url.searchParams.get("kind") ?? "track";
+		final id = url.searchParams.get("id") ?? "";
+		if ((kind != "track" && kind != "episode") || !matchSpotifyId.match(id)) {
+			res.status(400).json({error: "Pass kind=track|episode and id."});
+			return;
+		}
+		final pageUrl = 'https://open.spotify.com/embed/$kind/$id';
+		final options:Dynamic = {headers: {"User-Agent": "Mozilla/5.0"}};
+		final request:js.lib.Promise<String> = js.Syntax.code(
+			"fetch({0}, {1}).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })",
+			pageUrl, options
+		);
+		request.then(html -> {
+			if (!matchSpotifyDuration.match(html)) {
+				res.status(404).json({error: "No duration found."});
+				return;
+			}
+			final durationMs = Std.parseFloat(matchSpotifyDuration.matched(1));
+			final names:Array<String> = [];
+			var rest = html;
+			while (names.length < 2 && matchSpotifyName.match(rest)) {
+				// unescape json string escapes by parsing it back as json
+				try {
+					names.push(haxe.Json.parse('"${matchSpotifyName.matched(1)}"'));
+				} catch (e) {}
+				rest = matchSpotifyName.matchedRight();
+			}
+			final title = switch names.length {
+				case 0: "Spotify";
+				case 1: names[0];
+				case _: '${names[1]} — ${names[0]}';
+			}
+			res.status(200).json({
+				title: title,
+				duration: durationMs / 1000,
+			});
+		}).catchError(err -> {
+			trace('Spotify embed scrape failed for $kind/$id: $err');
+			res.status(502).json({error: "Spotify lookup failed."});
+		});
 	}
 
 	final roomCreationTimes:Map<String, Array<Float>> = [];

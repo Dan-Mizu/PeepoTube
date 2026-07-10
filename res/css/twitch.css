@@ -138,3 +138,23 @@
 	height: 24px;
 	object-fit: contain;
 }
+
+/* embedded platform players */
+
+.tiktok-player iframe {
+	width: 100%;
+	height: 100%;
+	border: none;
+}
+
+.spotify-player {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 12px;
+}
+
+.spotify-player > * {
+	width: 100%;
+	max-width: 700px;
+}
