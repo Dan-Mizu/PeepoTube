@@ -4592,6 +4592,10 @@ server_HttpServer.prototype = {
 			this.serveSpotifyMedia(url,res);
 			return;
 		}
+		if(req.method == "GET" && url.pathname == "/api/tiktok/media") {
+			this.serveTikTokMedia(url,res);
+			return;
+		}
 		if(req.method != "POST") {
 			var redirect = this.getRoomRedirect(url.pathname);
 			if(redirect != null) {
@@ -4770,7 +4774,7 @@ server_HttpServer.prototype = {
 			}
 		});
 		stream.on("error",function(err) {
-			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 264, className : "server.HttpServer", methodName : "uploadFile"});
+			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 268, className : "server.HttpServer", methodName : "uploadFile"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File write stream error."});
 			var _this = _gthis.uploadingFilesSizes;
 			if(Object.prototype.hasOwnProperty.call(_this.h,filePath)) {
@@ -4783,7 +4787,7 @@ server_HttpServer.prototype = {
 			_gthis.cache.remove(name);
 		});
 		req.on("error",function(err) {
-			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 271, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
+			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 275, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
 			stream.destroy();
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File request error."});
 			var _this = _gthis.uploadingFilesSizes;
@@ -4812,7 +4816,7 @@ server_HttpServer.prototype = {
 			var jsonParser = new JsonParser_$f3c29c0813c93ee49a61ccf072b8a177();
 			var jsonData = jsonParser.fromJson(body);
 			if(jsonParser.errors.length > 0) {
-				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 297, className : "server.HttpServer", methodName : "finishSetup"});
+				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 301, className : "server.HttpServer", methodName : "finishSetup"});
 				tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ success : false, errors : []});
 				return;
 			}
@@ -4912,6 +4916,27 @@ server_HttpServer.prototype = {
 		}
 		tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ error : "Pass video, clip or channel."});
 	}
+	,serveTikTokMedia: function(url,res) {
+		var target;
+		var tmp = url.searchParams.get("url");
+		target = tmp != null ? tmp : "";
+		var host;
+		try {
+			host = new js_node_url_URL(target).hostname;
+		} catch( _g ) {
+			host = "";
+		}
+		if(host != "tiktok.com" && !StringTools.endsWith(host,".tiktok.com")) {
+			tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ error : "Pass a tiktok video url."});
+			return;
+		}
+		server_twitch_TwitchApi.fetchJson("https://www.tiktok.com/oembed?url=" + encodeURIComponent(target)).then(function(json) {
+			return tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ title : json.title, authorName : json.author_name});
+		}).catch(function(err) {
+			haxe_Log.trace("TikTok oembed failed for " + target + ": " + err,{ fileName : "src/server/HttpServer.hx", lineNumber : 427, className : "server.HttpServer", methodName : "serveTikTokMedia"});
+			return tools_HttpServerTools.json(tools_HttpServerTools.status(res,502),{ error : "TikTok lookup failed."});
+		});
+	}
 	,serveSpotifyMedia: function(url,res) {
 		var _gthis = this;
 		var kind;
@@ -4953,7 +4978,7 @@ server_HttpServer.prototype = {
 			}
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ title : title, duration : durationMs / 1000});
 		}).catch(function(err) {
-			haxe_Log.trace("Spotify embed scrape failed for " + kind + "/" + id + ": " + err,{ fileName : "src/server/HttpServer.hx", lineNumber : 446, className : "server.HttpServer", methodName : "serveSpotifyMedia"});
+			haxe_Log.trace("Spotify embed scrape failed for " + kind + "/" + id + ": " + err,{ fileName : "src/server/HttpServer.hx", lineNumber : 479, className : "server.HttpServer", methodName : "serveSpotifyMedia"});
 			return tools_HttpServerTools.json(tools_HttpServerTools.status(res,502),{ error : "Spotify lookup failed."});
 		});
 	}
@@ -5010,7 +5035,7 @@ server_HttpServer.prototype = {
 			_g.push(now);
 			_gthis.roomCreationTimes.h[ip] = _g;
 			_gthis.main.rooms.createDynamicRoom({ slug : slug, type : "private", name : StringTools.trim(name), isUnlisted : true, passwordHash : password != null && password.length > 0 ? haxe_crypto_Sha256.encode(password + _gthis.main.config.salt) : null});
-			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 505, className : "server.HttpServer", methodName : "createRoom"});
+			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 538, className : "server.HttpServer", methodName : "createRoom"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ slug : slug});
 		});
 	}

@@ -82,13 +82,15 @@ class TikTok implements IPlayer {
 	}
 
 	function getOembedTitle(url:String, callback:(title:Null<String>) -> Void):Void {
-		final http = new Http('https://www.tiktok.com/oembed?url=${StringTools.urlEncode(url)}');
+		// proxied through our server: tracking protection in browsers
+		// (firefox etp, ad blockers) blocks direct requests to tiktok.com
+		final http = new Http('/api/tiktok/media?url=${StringTools.urlEncode(url)}');
 		http.onData = text -> {
 			try {
 				final json = Json.parse(text);
 				final title:Null<String> = json.title;
 				if (title == null || title.length == 0) {
-					callback(json.author_name != null ? 'TikTok by ${json.author_name}' : null);
+					callback(json.authorName != null ? 'TikTok by ${json.authorName}' : null);
 					return;
 				}
 				callback(title.length > 80 ? title.substr(0, 77) + "..." : title);

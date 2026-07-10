@@ -101,6 +101,10 @@ class HttpServer {
 			serveSpotifyMedia(url, res);
 			return;
 		}
+		if (req.method == "GET" && url.pathname == "/api/tiktok/media") {
+			serveTikTokMedia(url, res);
+			return;
+		}
 		if (req.method != "POST") {
 			final redirect = getRoomRedirect(url.pathname);
 			if (redirect != null) {
@@ -394,6 +398,35 @@ class HttpServer {
 			return;
 		}
 		res.status(400).json({error: "Pass video, clip or channel."});
+	}
+
+	/**
+		Proxies the tiktok oembed lookup: browsers with tracking protection
+		(firefox etp, ad blockers) block client-side requests to tiktok.com,
+		so the title has to be fetched server-side.
+	**/
+	function serveTikTokMedia(url:URL, res:ServerResponse):Void {
+		final target = url.searchParams.get("url") ?? "";
+		final host = try {
+			new URL(target).hostname;
+		} catch (e) {
+			"";
+		}
+		// not an open proxy: tiktok urls only
+		if (host != "tiktok.com" && !host.endsWith(".tiktok.com")) {
+			res.status(400).json({error: "Pass a tiktok video url."});
+			return;
+		}
+		final oembedUrl = 'https://www.tiktok.com/oembed?url=${target.urlEncode()}';
+		server.twitch.TwitchApi.fetchJson(oembedUrl).then(json -> {
+			res.status(200).json({
+				title: (json.title : Null<String>),
+				authorName: (json.author_name : Null<String>),
+			});
+		}).catchError(err -> {
+			trace('TikTok oembed failed for $target: $err');
+			res.status(502).json({error: "TikTok lookup failed."});
+		});
 	}
 
 	final matchSpotifyId = ~/^[A-Za-z0-9]{10,30}$/;

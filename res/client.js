@@ -5507,13 +5507,13 @@ client_players_TikTok.prototype = {
 		});
 	}
 	,getOembedTitle: function(url,callback) {
-		var http = new haxe_http_HttpJs("https://www.tiktok.com/oembed?url=" + encodeURIComponent(url));
+		var http = new haxe_http_HttpJs("/api/tiktok/media?url=" + encodeURIComponent(url));
 		http.onData = function(text) {
 			try {
 				var json = JSON.parse(text);
 				var title = json.title;
 				if(title == null || title.length == 0) {
-					callback(json.author_name != null ? "TikTok by " + json.author_name : null);
+					callback(json.authorName != null ? "TikTok by " + json.authorName : null);
 					return;
 				}
 				callback(title.length > 80 ? HxOverrides.substr(title,0,77) + "..." : title);
