@@ -89,6 +89,10 @@ class HttpServer {
 			main.twitchAuth.handleRequest(req, res, url);
 			return;
 		}
+		if (req.method == "GET" && url.pathname == "/api/emotes") {
+			serveEmotes(url, res);
+			return;
+		}
 		if (req.method != "POST") {
 			final redirect = getRoomRedirect(url.pathname);
 			if (redirect != null) {
@@ -336,6 +340,28 @@ class HttpServer {
 			if (isRoomPath(stripped)) return stripped;
 		}
 		return null;
+	}
+
+	/** Emote names + urls of a room, used by client chat completion. **/
+	function serveEmotes(url:URL, res:ServerResponse):Void {
+		final slug = (url.searchParams.get("room") ?? "").toLowerCase();
+		final room = main.rooms.resolve(slug);
+		if (room == null) {
+			res.status(404).json({error: "No such room."});
+			return;
+		}
+		final emotes:Array<{name:String, url:String}> = [];
+		final twitchChat = room.twitchChat;
+		if (twitchChat != null) {
+			for (emote in twitchChat.getEmoteList()) {
+				emotes.push({name: emote.name, url: emote.url});
+			}
+		} else {
+			for (emote in main.config.emotes) {
+				emotes.push({name: emote.name, url: emote.image});
+			}
+		}
+		res.status(200).json({emotes: emotes});
 	}
 
 	final roomCreationTimes:Map<String, Array<Float>> = [];

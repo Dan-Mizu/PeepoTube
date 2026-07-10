@@ -1097,6 +1097,246 @@ client_Buttons.initPageFullscreen = function() {
 		}
 	};
 };
+var client_ChatCompletion = function(main) {
+	this.wordStart = 0;
+	this.selected = 0;
+	this.suggestions = [];
+	this.emotesRequested = false;
+	this.emotes = [];
+	this.twitchChatters = [];
+	var _gthis = this;
+	this.main = main;
+	this.input = window.document.getElementById("chatline");
+	var chatbox = window.document.getElementById("chatbox");
+	this.popup = window.document.createElement("div");
+	this.popup.id = "chat-suggestions";
+	this.popup.style.display = "none";
+	chatbox.appendChild(this.popup);
+	chatbox.addEventListener("keydown",$bind(this,this.onKeyDown),true);
+	this.input.addEventListener("input",function(e) {
+		_gthis.update();
+	});
+	this.input.addEventListener("blur",function(e) {
+		_gthis.hide();
+	});
+};
+client_ChatCompletion.__name__ = true;
+client_ChatCompletion.prototype = {
+	addUser: function(name) {
+		if(this.twitchChatters.indexOf(name) != -1) {
+			return;
+		}
+		this.twitchChatters.push(name);
+		if(this.twitchChatters.length > 500) {
+			this.twitchChatters.shift();
+		}
+	}
+	,loadEmotes: function() {
+		var _gthis = this;
+		if(this.emotesRequested) {
+			return;
+		}
+		this.emotesRequested = true;
+		var slug = HxOverrides.substr($global.location.pathname,1,null);
+		fetch(("/api/emotes?room=" + slug)).then(r => r.json()).then(d => function(data) {
+			var tmp = data.emotes;
+			var list = tmp != null ? tmp : [];
+			var _g = [];
+			var _g1 = 0;
+			while(_g1 < list.length) {
+				var emote = list[_g1];
+				++_g1;
+				_g.push({ name : emote.name, url : emote.url});
+			}
+			return _gthis.emotes = _g;
+		}(d)).catch(() => {});
+	}
+	,isVisible: function() {
+		return this.popup.style.display != "none";
+	}
+	,currentWord: function() {
+		var tmp = this.input.selectionStart;
+		var beforeCaret = this.input.value.substring(0,tmp != null ? tmp : this.input.value.length);
+		var start = beforeCaret.lastIndexOf(" ") + 1;
+		return { start : start, text : beforeCaret.substring(start)};
+	}
+	,update: function() {
+		if(this.input.disabled) {
+			this.hide();
+			return;
+		}
+		var word = this.currentWord();
+		if(StringTools.startsWith(word.text,"@") && word.text.length >= 2) {
+			this.buildUserSuggestions(HxOverrides.substr(word.text,1,null));
+		} else if(word.text.length >= 2) {
+			this.loadEmotes();
+			this.buildEmoteSuggestions(word.text);
+		} else {
+			this.hide();
+			return;
+		}
+		this.wordStart = word.start;
+		this.render();
+	}
+	,buildUserSuggestions: function(prefix) {
+		var lc = prefix.toLowerCase();
+		var names = [];
+		var push = function(name) {
+			if(names.length >= 8) {
+				return;
+			}
+			if(!StringTools.startsWith(name.toLowerCase(),lc)) {
+				return;
+			}
+			if(Lambda.exists(names,function(item) {
+				return item.toLowerCase() == name.toLowerCase();
+			})) {
+				return;
+			}
+			names.push(name);
+		};
+		var _g = 0;
+		var _g1 = this.twitchChatters;
+		while(_g < _g1.length) push(_g1[_g++]);
+		var _g = 0;
+		var _g1 = this.main.getClientNames();
+		while(_g < _g1.length) push(_g1[_g++]);
+		var _g = [];
+		var _g1 = 0;
+		while(_g1 < names.length) {
+			var name = names[_g1];
+			++_g1;
+			_g.push({ text : "@" + name, label : "@" + name});
+		}
+		this.suggestions = _g;
+	}
+	,buildEmoteSuggestions: function(prefix) {
+		var lc = prefix.toLowerCase();
+		var startsWith = [];
+		var contains = [];
+		var _g = 0;
+		var _g1 = this.emotes;
+		while(_g < _g1.length) {
+			var emote = _g1[_g];
+			++_g;
+			var name = emote.name.toLowerCase();
+			if(StringTools.startsWith(name,lc)) {
+				startsWith.push(emote);
+			} else if(name.indexOf(lc) != -1) {
+				contains.push(emote);
+			}
+			if(startsWith.length >= 8) {
+				break;
+			}
+		}
+		var list = startsWith.concat(contains).slice(0,8);
+		var _g = [];
+		var _g1 = 0;
+		while(_g1 < list.length) {
+			var emote = list[_g1];
+			++_g1;
+			_g.push({ text : emote.name, label : emote.name, imageUrl : emote.url});
+		}
+		this.suggestions = _g;
+	}
+	,render: function() {
+		var _gthis = this;
+		if(this.suggestions.length == 0) {
+			this.hide();
+			return;
+		}
+		this.selected = 0;
+		this.popup.textContent = "";
+		var _this = this.suggestions;
+		var _g_current = 0;
+		while(_g_current < _this.length) {
+			var _g_value = _this[_g_current];
+			var i = [_g_current++];
+			var item = window.document.createElement("div");
+			item.className = "chat-suggestion" + (i[0] == this.selected ? " selected" : "");
+			if(_g_value.imageUrl != null) {
+				var img = window.document.createElement("img");
+				img.src = _g_value.imageUrl;
+				img.setAttribute("loading","lazy");
+				item.appendChild(img);
+			}
+			var label = window.document.createElement("span");
+			label.textContent = _g_value.label;
+			item.appendChild(label);
+			item.onpointerdown = (function(i) {
+				return function(e) {
+					e.preventDefault();
+					_gthis.accept(i[0]);
+				};
+			})(i);
+			this.popup.appendChild(item);
+		}
+		this.popup.style.display = "";
+	}
+	,hide: function() {
+		this.popup.style.display = "none";
+		this.suggestions = [];
+	}
+	,move: function(delta) {
+		this.selected = (this.selected + delta + this.suggestions.length) % this.suggestions.length;
+		var _g = 0;
+		var _g1 = this.popup.children.length;
+		while(_g < _g1) {
+			var i = _g++;
+			this.popup.children[i].classList.toggle("selected",i == this.selected);
+		}
+	}
+	,accept: function(index) {
+		var tmp = this.suggestions[index];
+		if(tmp == null) {
+			return;
+		}
+		var value = this.input.value;
+		var tmp1 = this.input.selectionStart;
+		var before = value.substring(0,this.wordStart) + tmp.text + " ";
+		this.input.value = before + value.substring(tmp1 != null ? tmp1 : value.length);
+		this.input.setSelectionRange(before.length,before.length);
+		this.hide();
+		this.input.focus();
+	}
+	,onKeyDown: function(e) {
+		var key = e.keyCode;
+		if(!this.isVisible()) {
+			if(key == 9 && !this.input.disabled && this.input.value.length > 0) {
+				this.update();
+				if(this.isVisible()) {
+					this.accept(0);
+					e.preventDefault();
+					e.stopPropagation();
+				}
+			}
+			return;
+		}
+		switch(key) {
+		case 9:case 13:
+			this.accept(this.selected);
+			e.preventDefault();
+			e.stopPropagation();
+			break;
+		case 27:
+			this.hide();
+			e.preventDefault();
+			e.stopPropagation();
+			break;
+		case 38:
+			this.move(-1);
+			e.preventDefault();
+			e.stopPropagation();
+			break;
+		case 40:
+			this.move(1);
+			e.preventDefault();
+			e.stopPropagation();
+			break;
+		default:
+		}
+	}
+};
 var client_FileUploader = function(main) {
 	this.main = main;
 };
@@ -1550,6 +1790,7 @@ client_Main.prototype = {
 	,initListeners: function() {
 		var _gthis = this;
 		client_Buttons.init(this);
+		this.chatCompletion = new client_ChatCompletion(this);
 		window.document.querySelector("#twitch-login-btn").onclick = function(e) {
 			var slug = HxOverrides.substr($global.location.pathname,1,null);
 			return $global.location.href = "/auth/twitch/login?room=" + slug;
@@ -1783,7 +2024,7 @@ client_Main.prototype = {
 		var data = JSON.parse(e.data);
 		if(this.config != null && this.config.isVerbose) {
 			var t = data.type;
-			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 504, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
+			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 506, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
 		}
 		client_JsApi.fireEvents(data);
 		switch(data.type) {
@@ -2439,6 +2680,7 @@ client_Main.prototype = {
 		return HxOverrides.dateStr(new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000));
 	}
 	,addMessage: function(name,text,date,avatar,color) {
+		var _gthis = this;
 		var userDiv = window.document.createElement("div");
 		userDiv.className = "chat-msg-" + name;
 		var headDiv = window.document.createElement("div");
@@ -2460,11 +2702,14 @@ client_Main.prototype = {
 			headDiv.appendChild(avatarImg);
 		}
 		var nameDiv = window.document.createElement("strong");
-		nameDiv.className = "username";
+		nameDiv.className = "username chat-mention-name";
 		nameDiv.textContent = name;
 		if(color != null && color.length > 0) {
 			nameDiv.style.color = color;
 		}
+		nameDiv.onclick = function(e) {
+			_gthis.insertMention(name);
+		};
 		var textDiv = window.document.createElement("div");
 		textDiv.className = "text";
 		text = StringTools.htmlEscape(text);
@@ -2490,6 +2735,25 @@ client_Main.prototype = {
 		headDiv.appendChild(tstamp);
 		userDiv.appendChild(textDiv);
 		this.finishChatMessage(userDiv,inChatEnd,name == this.personal.name);
+	}
+	,insertMention: function(name) {
+		var chatline = window.document.querySelector("#chatline");
+		if(chatline.disabled) {
+			return;
+		}
+		var value = chatline.value;
+		if(value.length > 0 && !StringTools.endsWith(value," ")) {
+			value += " ";
+		}
+		chatline.value = "" + value + "@" + name + " ";
+		chatline.focus();
+	}
+	,getClientNames: function() {
+		var _g = [];
+		var _g1 = 0;
+		var _g2 = this.clients;
+		while(_g1 < _g2.length) _g.push(_g2[_g1++].name);
+		return _g;
 	}
 	,appendChatMessage: function(userDiv,isOwn) {
 		if(isOwn == null) {
@@ -3732,6 +3996,7 @@ client_Split.prototype = {
 	}
 };
 var client_TwitchChat = function(main,roomInfo,twitchUser) {
+	this.matchUrl = new EReg("https?://[^\\s]+","");
 	this.main = main;
 	this.roomInfo = roomInfo;
 	this.twitchUser = twitchUser;
@@ -3758,6 +4023,10 @@ client_TwitchChat.prototype = {
 		while(_g < messages.length) this.addMessage(messages[_g++]);
 	}
 	,addMessage: function(msg) {
+		var tmp = this.main.chatCompletion;
+		if(tmp != null) {
+			tmp.addUser(msg.displayName);
+		}
 		this.main.appendChatMessage(this.buildMessageDiv(msg));
 	}
 	,onDeleteMessage: function(id) {
@@ -3776,6 +4045,7 @@ client_TwitchChat.prototype = {
 		}
 	}
 	,buildMessageDiv: function(msg) {
+		var _gthis = this;
 		var div = window.document.createElement("div");
 		div.className = "twitch-msg";
 		if(msg.id.length > 0) {
@@ -3795,9 +4065,12 @@ client_TwitchChat.prototype = {
 			div.appendChild(img);
 		}
 		var name = window.document.createElement("span");
-		name.className = "twitch-name";
+		name.className = "twitch-name chat-mention-name";
 		name.textContent = msg.displayName;
 		name.style.color = this.userColor(msg);
+		name.onclick = function(e) {
+			_gthis.main.insertMention(msg.displayName);
+		};
 		div.appendChild(name);
 		var text = window.document.createElement("span");
 		text.className = "twitch-text";
@@ -3819,11 +4092,32 @@ client_TwitchChat.prototype = {
 			if(fragment.type == "emote") {
 				text.appendChild(this.buildEmote(fragment));
 			} else {
-				text.appendChild(window.document.createTextNode(fragment.text));
+				this.appendTextWithLinks(text,fragment.text);
 			}
 		}
 		div.appendChild(text);
 		return div;
+	}
+	,appendTextWithLinks: function(parent,text) {
+		var rest = text;
+		while(this.matchUrl.match(rest)) {
+			var pos = this.matchUrl.matchedPos();
+			if(pos.pos > 0) {
+				var tmp = HxOverrides.substr(rest,0,pos.pos);
+				parent.appendChild(window.document.createTextNode(tmp));
+			}
+			var url = this.matchUrl.matched(0);
+			var link = window.document.createElement("a");
+			link.href = url;
+			link.target = "_blank";
+			link.rel = "noreferrer noopener";
+			link.textContent = url;
+			parent.appendChild(link);
+			rest = HxOverrides.substr(rest,pos.pos + pos.len,null);
+		}
+		if(rest.length > 0) {
+			parent.appendChild(window.document.createTextNode(rest));
+		}
 	}
 	,buildEmote: function(fragment) {
 		var wrap = window.document.createElement("span");
@@ -4104,7 +4398,7 @@ client_players_Iframe.prototype = {
 			var hostname = $global.location.hostname;
 			data = StringTools.replace(data,"parent=www.example.com","parent=" + hostname);
 			if(!new EReg("[A-z]","").match(hostname)) {
-				client_Main.instance.serverMessage("Twitch player blocks access from ips, please use SyncTube from any domain for it.\r\nYou can register some on <a href=\"https://nya.pub\" target=\"_blank\">nya.pub</a>.",false);
+				client_Main.instance.serverMessage("Twitch player blocks access from ips, please use PeepoTube from any domain for it.\r\nYou can register some on <a href=\"https://nya.pub\" target=\"_blank\">nya.pub</a>.",false);
 			}
 		}
 		this.video.innerHTML = data;

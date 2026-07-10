@@ -57,7 +57,7 @@ class Iframe implements IPlayer {
 			data = data.replace("parent=www.example.com", 'parent=$hostname');
 			if (!~/[A-z]/.match(hostname)) {
 				Main.instance.serverMessage(
-					'Twitch player blocks access from ips, please use SyncTube from any domain for it.
+					'Twitch player blocks access from ips, please use PeepoTube from any domain for it.
 You can register some on <a href="https://nya.pub" target="_blank">nya.pub</a>.',
 					false
 				);

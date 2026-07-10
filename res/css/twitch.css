@@ -88,3 +88,53 @@
 	vertical-align: middle;
 	margin-right: 5px;
 }
+
+.chat-mention-name {
+	cursor: pointer;
+}
+
+.chat-mention-name:hover {
+	text-decoration: underline;
+}
+
+.twitch-text a {
+	color: #a970ff;
+}
+
+#chatbox {
+	position: relative;
+}
+
+#chat-suggestions {
+	position: absolute;
+	bottom: 100%;
+	left: 0;
+	right: 0;
+	background: #202127;
+	border: 1px solid #3a3b40;
+	border-radius: 6px 6px 0 0;
+	max-height: 260px;
+	overflow-y: auto;
+	z-index: 10;
+}
+
+.chat-suggestion {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 5px 10px;
+	cursor: pointer;
+	font-size: 14px;
+	color: #e6e6e6;
+}
+
+.chat-suggestion.selected,
+.chat-suggestion:hover {
+	background: #3a3b40;
+}
+
+.chat-suggestion img {
+	width: 24px;
+	height: 24px;
+	object-fit: contain;
+}

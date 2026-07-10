@@ -41,6 +41,11 @@ class TwitchRoomChat {
 		return history;
 	}
 
+	/** Currently known emotes (global + channel), for chat completion. **/
+	public function getEmoteList():Array<ChatEmote> {
+		return [for (emote in emotes) emote];
+	}
+
 	/** Seeds the history buffer, used when restoring persisted room state. **/
 	public function setHistory(messages:Array<TwitchChatMessage>):Void {
 		history.resize(0);

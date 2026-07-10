@@ -4567,6 +4567,10 @@ server_HttpServer.prototype = {
 			this.main.twitchAuth.handleRequest(req,res,url);
 			return;
 		}
+		if(req.method == "GET" && url.pathname == "/api/emotes") {
+			this.serveEmotes(url,res);
+			return;
+		}
 		if(req.method != "POST") {
 			var redirect = this.getRoomRedirect(url.pathname);
 			if(redirect != null) {
@@ -4745,7 +4749,7 @@ server_HttpServer.prototype = {
 			}
 		});
 		stream.on("error",function(err) {
-			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 252, className : "server.HttpServer", methodName : "uploadFile"});
+			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 256, className : "server.HttpServer", methodName : "uploadFile"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File write stream error."});
 			var _this = _gthis.uploadingFilesSizes;
 			if(Object.prototype.hasOwnProperty.call(_this.h,filePath)) {
@@ -4758,7 +4762,7 @@ server_HttpServer.prototype = {
 			_gthis.cache.remove(name);
 		});
 		req.on("error",function(err) {
-			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 259, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
+			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 263, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
 			stream.destroy();
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File request error."});
 			var _this = _gthis.uploadingFilesSizes;
@@ -4787,7 +4791,7 @@ server_HttpServer.prototype = {
 			var jsonParser = new JsonParser_$f3c29c0813c93ee49a61ccf072b8a177();
 			var jsonData = jsonParser.fromJson(body);
 			if(jsonParser.errors.length > 0) {
-				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 285, className : "server.HttpServer", methodName : "finishSetup"});
+				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 289, className : "server.HttpServer", methodName : "finishSetup"});
 				tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ success : false, errors : []});
 				return;
 			}
@@ -4822,6 +4826,34 @@ server_HttpServer.prototype = {
 			}
 		}
 		return null;
+	}
+	,serveEmotes: function(url,res) {
+		var tmp = url.searchParams.get("room");
+		var room = this.main.rooms.resolve((tmp != null ? tmp : "").toLowerCase());
+		if(room == null) {
+			tools_HttpServerTools.json(tools_HttpServerTools.status(res,404),{ error : "No such room."});
+			return;
+		}
+		var emotes = [];
+		var twitchChat = room.twitchChat;
+		if(twitchChat != null) {
+			var _g = 0;
+			var _g1 = twitchChat.getEmoteList();
+			while(_g < _g1.length) {
+				var emote = _g1[_g];
+				++_g;
+				emotes.push({ name : emote.name, url : emote.url});
+			}
+		} else {
+			var _g = 0;
+			var _g1 = this.main.config.emotes;
+			while(_g < _g1.length) {
+				var emote = _g1[_g];
+				++_g;
+				emotes.push({ name : emote.name, url : emote.image});
+			}
+		}
+		tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ emotes : emotes});
 	}
 	,createRoom: function(req,res) {
 		var _gthis = this;
@@ -4876,7 +4908,7 @@ server_HttpServer.prototype = {
 			_g.push(now);
 			_gthis.roomCreationTimes.h[ip] = _g;
 			_gthis.main.rooms.createDynamicRoom({ slug : slug, type : "private", name : StringTools.trim(name), isUnlisted : true, passwordHash : password != null && password.length > 0 ? haxe_crypto_Sha256.encode(password + _gthis.main.config.salt) : null});
-			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 395, className : "server.HttpServer", methodName : "createRoom"});
+			haxe_Log.trace("Room " + slug + " created by " + ip,{ fileName : "src/server/HttpServer.hx", lineNumber : 421, className : "server.HttpServer", methodName : "createRoom"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,200),{ slug : slug});
 		});
 	}
@@ -8709,6 +8741,15 @@ server_twitch_TwitchRoomChat.prototype = {
 	getHistory: function() {
 		return this.history;
 	}
+	,getEmoteList: function() {
+		var _g = [];
+		var h = this.emotes.h;
+		var emote_keys = Object.keys(h);
+		var emote_length = emote_keys.length;
+		var emote_current = 0;
+		while(emote_current < emote_length) _g.push(h[emote_keys[emote_current++]]);
+		return _g;
+	}
 	,setHistory: function(messages) {
 		this.history.length = 0;
 		var _g = 0;
@@ -8740,7 +8781,7 @@ server_twitch_TwitchRoomChat.prototype = {
 		if(this.irc != null) {
 			return;
 		}
-		haxe_Log.trace("Connecting to Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 67, className : "server.twitch.TwitchRoomChat", methodName : "start"});
+		haxe_Log.trace("Connecting to Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 72, className : "server.twitch.TwitchRoomChat", methodName : "start"});
 		var client = new server_twitch_TwitchIrc(this.channel);
 		this.irc = client;
 		client.onRoomState = function(id) {
@@ -8765,7 +8806,7 @@ server_twitch_TwitchRoomChat.prototype = {
 		if(this.irc == null) {
 			return;
 		}
-		haxe_Log.trace("Disconnecting from Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 90, className : "server.twitch.TwitchRoomChat", methodName : "stop"});
+		haxe_Log.trace("Disconnecting from Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 95, className : "server.twitch.TwitchRoomChat", methodName : "stop"});
 		this.irc.destroy();
 		this.irc = null;
 		var tmp = this.refreshTimer;

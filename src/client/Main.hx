@@ -59,6 +59,7 @@ class Main {
 	public var twitchChat(default, null):Null<TwitchChat>;
 	/** Twitch identity of this client, `null` until signed in **/
 	public var twitchUser(default, null):Null<{displayName:String, color:String}>;
+	public var chatCompletion(default, null):Null<ChatCompletion>;
 	var isConnected = false;
 	var gotInitialConnection = false;
 	var disabledReconnection = false;
@@ -220,6 +221,7 @@ class Main {
 
 	function initListeners():Void {
 		Buttons.init(this);
+		chatCompletion = new ChatCompletion(this);
 
 		getEl("#twitch-login-btn").onclick = e -> {
 			final slug = Browser.location.pathname.substr(1);
@@ -1148,9 +1150,10 @@ class Main {
 		}
 
 		final nameDiv = document.createElement("strong");
-		nameDiv.className = "username";
+		nameDiv.className = "username chat-mention-name";
 		nameDiv.textContent = name;
 		if (color != null && color.length > 0) nameDiv.style.color = color;
+		nameDiv.onclick = e -> insertMention(name);
 
 		final textDiv = document.createDivElement();
 		textDiv.className = "text";
@@ -1176,6 +1179,21 @@ class Main {
 		headDiv.appendChild(tstamp);
 		userDiv.appendChild(textDiv);
 		finishChatMessage(userDiv, inChatEnd, name == personal.name);
+	}
+
+	/** Starts a reply to `name` in the chat input. **/
+	public function insertMention(name:String):Void {
+		final chatline:InputElement = getEl("#chatline");
+		if (chatline.disabled) return;
+		var value = chatline.value;
+		if (value.length > 0 && !value.endsWith(" ")) value += " ";
+		chatline.value = '$value@$name ';
+		chatline.focus();
+	}
+
+	/** Names of the users connected to this room. **/
+	public function getClientNames():Array<String> {
+		return [for (client in clients) client.name];
 	}
 
 	/** Appends a prebuilt message block to the chat (twitch chat and co). **/

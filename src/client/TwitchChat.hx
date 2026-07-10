@@ -51,6 +51,7 @@ class TwitchChat {
 	}
 
 	public function addMessage(msg:TwitchChatMessage):Void {
+		main.chatCompletion?.addUser(msg.displayName);
 		main.appendChatMessage(buildMessageDiv(msg));
 	}
 
@@ -86,9 +87,10 @@ class TwitchChat {
 		}
 
 		final name = document.createSpanElement();
-		name.className = "twitch-name";
+		name.className = "twitch-name chat-mention-name";
 		name.textContent = msg.displayName;
 		name.style.color = userColor(msg);
+		name.onclick = e -> main.insertMention(msg.displayName);
 		div.appendChild(name);
 
 		final text = document.createSpanElement();
@@ -108,11 +110,33 @@ class TwitchChat {
 			if (fragment.type == "emote") {
 				text.appendChild(buildEmote(fragment));
 			} else {
-				text.appendChild(document.createTextNode(fragment.text));
+				appendTextWithLinks(text, fragment.text);
 			}
 		}
 		div.appendChild(text);
 		return div;
+	}
+
+	final matchUrl = ~/https?:\/\/[^\s]+/;
+
+	/** Appends text, turning urls into clickable links. **/
+	function appendTextWithLinks(parent:Element, text:String):Void {
+		var rest = text;
+		while (matchUrl.match(rest)) {
+			final pos = matchUrl.matchedPos();
+			if (pos.pos > 0) {
+				parent.appendChild(document.createTextNode(rest.substr(0, pos.pos)));
+			}
+			final url = matchUrl.matched(0);
+			final link = document.createAnchorElement();
+			link.href = url;
+			link.target = "_blank";
+			link.rel = "noreferrer noopener";
+			link.textContent = url;
+			parent.appendChild(link);
+			rest = rest.substr(pos.pos + pos.len);
+		}
+		if (rest.length > 0) parent.appendChild(document.createTextNode(rest));
 	}
 
 	function buildEmote(fragment:TwitchMessageFragment):Element {
