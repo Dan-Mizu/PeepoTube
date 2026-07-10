@@ -1035,7 +1035,11 @@ client_Buttons.initChatInputs = function(main) {
 		if(main.handleCommands(value)) {
 			return true;
 		}
-		main.send({ type : "Message", message : { clientName : "", text : value}});
+		if(main.twitchChat != null) {
+			main.send({ type : "SendTwitchMessage", sendTwitchMessage : { text : value}});
+		} else {
+			main.send({ type : "Message", message : { clientName : "", text : value}});
+		}
 		if(client_Utils.isTouch()) {
 			chatline.blur();
 		}
@@ -1927,6 +1931,8 @@ client_Main.prototype = {
 			this.updateLastStateTime();
 			this.player.setTime(data.rewind.time + 0.5);
 			break;
+		case "SendTwitchMessage":
+			break;
 		case "ServerMessage":
 			var id = data.serverMessage.textId;
 			var text;
@@ -2092,7 +2098,7 @@ client_Main.prototype = {
 		this.chatMessageConnected();
 		var roomInfo = connected.roomInfo;
 		if(roomInfo != null && roomInfo.type == "twitch") {
-			this.twitchChat = new client_TwitchChat(this,roomInfo);
+			this.twitchChat = new client_TwitchChat(this,roomInfo,connected.twitchUser);
 			var twitchHistory = connected.twitchHistory;
 			if(twitchHistory != null) {
 				this.twitchChat.renderHistory(twitchHistory);
@@ -3683,21 +3689,38 @@ client_Split.prototype = {
 		this.split.destroy();
 	}
 };
-var client_TwitchChat = function(main,roomInfo) {
+var client_TwitchChat = function(main,roomInfo,twitchUser) {
 	this.main = main;
 	this.roomInfo = roomInfo;
+	this.twitchUser = twitchUser;
 	this.initUi();
 };
 client_TwitchChat.__name__ = true;
 client_TwitchChat.prototype = {
 	initUi: function() {
+		var _gthis = this;
 		var smilesBtn = window.document.getElementById("smilesbtn");
 		if(smilesBtn != null) {
 			smilesBtn.style.display = "none";
 		}
 		var chatline = window.document.getElementById("chatline");
-		chatline.disabled = true;
-		chatline.placeholder = "Log in with Twitch to chat";
+		var loginBtn = window.document.getElementById("twitch-login-btn");
+		if(this.twitchUser != null) {
+			chatline.disabled = false;
+			chatline.placeholder = "Chat as " + this.twitchUser.displayName;
+			if(loginBtn != null) {
+				loginBtn.style.display = "none";
+			}
+		} else {
+			chatline.disabled = true;
+			chatline.placeholder = "Log in with Twitch to chat";
+			if(loginBtn != null) {
+				loginBtn.style.display = "block";
+				loginBtn.onclick = function(e) {
+					return $global.location.href = "/auth/twitch/login?room=" + _gthis.roomInfo.slug;
+				};
+			}
+		}
 	}
 	,renderHistory: function(messages) {
 		var _g = 0;

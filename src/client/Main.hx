@@ -709,6 +709,8 @@ class Main {
 
 			case TwitchClearUser:
 				twitchChat?.onClearUser(data.twitchClearUser.userName);
+
+			case SendTwitchMessage: // client-only
 		}
 	}
 
@@ -773,7 +775,7 @@ class Main {
 		chatMessageConnected();
 		final roomInfo = connected.roomInfo;
 		if (roomInfo != null && roomInfo.type == "twitch") {
-			twitchChat = new TwitchChat(this, roomInfo);
+			twitchChat = new TwitchChat(this, roomInfo, connected.twitchUser);
 			final twitchHistory = connected.twitchHistory;
 			if (twitchHistory != null) twitchChat.renderHistory(twitchHistory);
 		} else {

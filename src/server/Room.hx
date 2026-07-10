@@ -252,6 +252,7 @@ class Room {
 		final client = new Client(ws, req, id, name, 0);
 		client.uuid = uuid;
 		client.isAdmin = isAdmin;
+		attachTwitchIdentity(client, req);
 		clients.push(client);
 		emptySince = 0;
 		twitchChat?.onOccupancyChanged(clients.length);
@@ -278,6 +279,28 @@ class Room {
 				type: Disconnected
 			}, true);
 		});
+	}
+
+	/** Uses the Twitch session (cookie on the upgrade request) as identity. **/
+	function attachTwitchIdentity(client:Client, req:IncomingMessage):Void {
+		final found = main.twitchAuth.getSessionFromReq(req) ?? return;
+		final session = found.session;
+		client.twitchSessionId = found.id;
+		client.twitchUserId = session.userId;
+		client.twitchDisplayName = session.displayName;
+		client.twitchColor = session.color;
+		var name = session.displayName;
+		if (isBadClientName(name.toLowerCase())) name = session.login;
+		var unique = name;
+		var i = 2;
+		while (clients.exists(c -> c.name.toLowerCase() == unique.toLowerCase())) {
+			unique = '$name-$i';
+			i++;
+		}
+		if (!isBadClientName(unique.toLowerCase())) {
+			client.name = unique;
+			client.isUser = true;
+		}
 	}
 
 	function noTypeObj(data:WsEvent):Bool {
@@ -327,6 +350,10 @@ class Room {
 						playersCacheSupport: playersCacheSupport,
 						roomInfo: getRoomInfo(),
 						twitchHistory: twitchChat?.getHistory(),
+						twitchUser: client.twitchDisplayName == null ? null : {
+							displayName: client.twitchDisplayName,
+							color: client.twitchColor ?? "",
+						},
 					}
 				});
 				sendClientListExcept(client);
@@ -799,6 +826,31 @@ class Room {
 			case TwitchMessage:
 			case TwitchDeleteMessage:
 			case TwitchClearUser:
+			case SendTwitchMessage:
+				final chat = twitchChat ?? return;
+				if (client.twitchSessionId == null) {
+					serverMessage(client, "Log in with Twitch to chat.");
+					return;
+				}
+				final broadcasterId = chat.roomId;
+				if (broadcasterId == null) {
+					serverMessage(client, "Twitch chat is still connecting, try again.");
+					return;
+				}
+				final text = data.sendTwitchMessage.text.trim();
+				if (text.length == 0) return;
+				final now = Date.now().getTime();
+				if (now - client.lastTwitchMessageTime < 1000) return;
+				client.lastTwitchMessageTime = now;
+				main.twitchAuth.sendChatMessage(client.twitchSessionId, broadcasterId, text,
+					(sent, reason) -> {
+						if (sent) return;
+						if (reason == "twitchSessionExpiredError") {
+							serverMessage(client, "Twitch login expired, please log in again.");
+						} else {
+							serverMessage(client, 'Message not sent: $reason');
+						}
+					});
 		}
 	}
 

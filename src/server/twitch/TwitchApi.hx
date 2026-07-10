@@ -9,7 +9,9 @@ import js.lib.Promise;
 	badges are missing.
 **/
 class TwitchApi {
+	@:allow(server.twitch)
 	static var clientId:Null<String>;
+	@:allow(server.twitch)
 	static var clientSecret:Null<String>;
 	static var appToken:Null<String>;
 	static var tokenExpiry = 0.0;

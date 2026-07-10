@@ -22,10 +22,13 @@ class TwitchChat {
 	final main:Main;
 
 	public final roomInfo:RoomInfo;
+	public final twitchUser:Null<{displayName:String, color:String}>;
 
-	public function new(main:Main, roomInfo:RoomInfo) {
+	public function new(main:Main, roomInfo:RoomInfo,
+			?twitchUser:{displayName:String, color:String}) {
 		this.main = main;
 		this.roomInfo = roomInfo;
+		this.twitchUser = twitchUser;
 		initUi();
 	}
 
@@ -34,8 +37,21 @@ class TwitchChat {
 		final smilesBtn = document.getElementById("smilesbtn");
 		if (smilesBtn != null) smilesBtn.style.display = "none";
 		final chatline:InputElement = cast document.getElementById("chatline");
-		chatline.disabled = true;
-		chatline.placeholder = "Log in with Twitch to chat";
+		final loginBtn = document.getElementById("twitch-login-btn");
+		if (twitchUser != null) {
+			chatline.disabled = false;
+			chatline.placeholder = 'Chat as ${twitchUser.displayName}';
+			if (loginBtn != null) loginBtn.style.display = "none";
+		} else {
+			chatline.disabled = true;
+			chatline.placeholder = "Log in with Twitch to chat";
+			if (loginBtn != null) {
+				loginBtn.style.display = "block";
+				loginBtn.onclick = e -> {
+					js.Browser.location.href = '/auth/twitch/login?room=${roomInfo.slug}';
+				}
+			}
+		}
 	}
 
 	public function renderHistory(messages:Array<TwitchChatMessage>):Void {

@@ -40,6 +40,7 @@ class Main {
 	public final userList:UserList;
 	public final cache:Cache;
 	public final rooms:RoomManager;
+	public final twitchAuth:server.twitch.TwitchAuth;
 	public final playersCacheSupport:Array<PlayerType> = [RawType];
 
 	public var globalIp(default, null):String;
@@ -112,6 +113,7 @@ class Main {
 			env.TWITCH_CLIENT_ID ?? config.twitchClientId,
 			env.TWITCH_CLIENT_SECRET ?? config.twitchClientSecret
 		);
+		twitchAuth = new server.twitch.TwitchAuth(this);
 
 		consoleInput = new ConsoleInput(this);
 		consoleInput.initConsoleInput();

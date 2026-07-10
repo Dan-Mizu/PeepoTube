@@ -27,6 +27,12 @@ class Client {
 	public final id:Int;
 	public var uuid:String;
 	public var isAlive = true;
+	// Twitch identity (set when connected with a twitch session cookie)
+	public var twitchSessionId:Null<String>;
+	public var twitchUserId:Null<String>;
+	public var twitchDisplayName:Null<String>;
+	public var twitchColor:Null<String>;
+	public var lastTwitchMessageTime = 0.0;
 	#end
 	public var name:String;
 	public var group:EnumFlags<ClientGroup>;

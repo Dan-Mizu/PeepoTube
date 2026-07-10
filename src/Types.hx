@@ -43,6 +43,8 @@ typedef ServerConfig = Config & {
 	?rooms:Array<RoomConfigEntry>,
 	?twitchClientId:String,
 	?twitchClientSecret:String,
+	/** Public origin used for OAuth redirects, e.g. "https://watch.example.com" **/
+	?baseUrl:String,
 }
 
 typedef RoomConfigEntry = {
@@ -245,6 +247,10 @@ typedef WsEvent = {
 		playersCacheSupport:Array<PlayerType>,
 		?roomInfo:RoomInfo,
 		?twitchHistory:Array<TwitchChatMessage>,
+		?twitchUser:{
+			displayName:String,
+			color:String,
+		},
 	},
 	?login:{
 		clientName:String,
@@ -333,6 +339,9 @@ typedef WsEvent = {
 	?twitchClearUser:{
 		userName:String
 	},
+	?sendTwitchMessage:{
+		text:String
+	},
 }
 
 enum abstract WsEventType(String) {
@@ -373,4 +382,5 @@ enum abstract WsEventType(String) {
 	var TwitchMessage;
 	var TwitchDeleteMessage;
 	var TwitchClearUser;
+	var SendTwitchMessage;
 }

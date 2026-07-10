@@ -28,7 +28,9 @@ class TwitchRoomChat {
 	var channelEmotes:Array<ChatEmote> = [];
 	var disconnectTimer:Null<Timer>;
 	var refreshTimer:Null<Timer>;
-	var roomId:Null<String>;
+
+	/** Twitch channel id, known once IRC receives ROOMSTATE **/
+	public var roomId(default, null):Null<String>;
 
 	public function new(room:Room, channel:String) {
 		this.room = room;

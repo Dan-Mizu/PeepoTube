@@ -15,6 +15,7 @@ var ClientGroup = $hxEnums["ClientGroup"] = { __ename__:true,__constructs__:null
 };
 ClientGroup.__constructs__ = [ClientGroup.Banned,ClientGroup.User,ClientGroup.Leader,ClientGroup.Admin];
 var Client = function(ws,req,id,name,group) {
+	this.lastTwitchMessageTime = 0.0;
 	this.isAlive = true;
 	this.ws = ws;
 	this.req = req;
@@ -940,6 +941,48 @@ JsonParser_$27118326006d3829667a400ad23d5d98.prototype = $extend(json2object_rea
 	}
 	,__class__: JsonParser_$27118326006d3829667a400ad23d5d98
 });
+var JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0 = function(errors,putils,errorType) {
+	if(errorType == null) {
+		errorType = 0;
+	}
+	json2object_reader_BaseParser.call(this,errors,putils,errorType);
+};
+JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0.__name__ = true;
+JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0.__super__ = json2object_reader_BaseParser;
+JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0.prototype = $extend(json2object_reader_BaseParser.prototype,{
+	onIncorrectType: function(pos,variable) {
+		this.errors.push(json2object_Error.IncorrectType(variable,"{ displayName : String, color : String }",pos));
+		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
+	}
+	,loadJsonNull: function(pos,variable) {
+		this.value = null;
+	}
+	,loadJsonObject: function(o,pos,variable) {
+		var assigned = new haxe_ds_StringMap();
+		this.objectSetupAssign(assigned,["color","displayName"],[false,false]);
+		this.value = this.getAuto();
+		var _g = 0;
+		while(_g < o.length) {
+			var field = o[_g];
+			++_g;
+			switch(field.name) {
+			case "color":
+				this.value.color = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"color",assigned,this.value.color,pos);
+				break;
+			case "displayName":
+				this.value.displayName = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"displayName",assigned,this.value.displayName,pos);
+				break;
+			default:
+				this.errors.push(json2object_Error.UnknownVariable(field.name,this.putils.convertPosition(field.namePos)));
+			}
+		}
+		this.objectErrors(assigned,pos);
+	}
+	,getAuto: function() {
+		return { color : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), displayName : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
+	}
+	,__class__: JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0
+});
 var JsonParser_$32c03aabcef388eb6fce93d2e977617c = function(errors,putils,errorType) {
 	if(errorType == null) {
 		errorType = 0;
@@ -1222,6 +1265,84 @@ JsonParser_$4c2a8fe7eaf24721cc7a9f0175115bd4.prototype = $extend(json2object_rea
 	}
 	,__class__: JsonParser_$4c2a8fe7eaf24721cc7a9f0175115bd4
 });
+var JsonParser_$516cb25aa87be2d35c26952ffa11e1ec = function(errors,putils,errorType) {
+	if(errorType == null) {
+		errorType = 0;
+	}
+	json2object_reader_BaseParser.call(this,errors,putils,errorType);
+};
+JsonParser_$516cb25aa87be2d35c26952ffa11e1ec.__name__ = true;
+JsonParser_$516cb25aa87be2d35c26952ffa11e1ec.__super__ = json2object_reader_BaseParser;
+JsonParser_$516cb25aa87be2d35c26952ffa11e1ec.prototype = $extend(json2object_reader_BaseParser.prototype,{
+	onIncorrectType: function(pos,variable) {
+		this.errors.push(json2object_Error.IncorrectType(variable,"{ videoList : Array<VideoItem>, uuid : String, ?twitchUser : Null<{ displayName : String, color : String }>, ?twitchHistory : Null<Array<TwitchChatMessage>>, ?roomInfo : Null<RoomInfo>, playersCacheSupport : Array<PlayerType>, itemPos : Int, isUnknownClient : Bool, isPlaylistOpen : Bool, history : Array<Message>, globalIp : String, config : Config, clients : Array<ClientData>, clientName : String }",pos));
+		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
+	}
+	,loadJsonNull: function(pos,variable) {
+		this.value = null;
+	}
+	,loadJsonObject: function(o,pos,variable) {
+		var assigned = new haxe_ds_StringMap();
+		this.objectSetupAssign(assigned,["clientName","clients","config","globalIp","history","isPlaylistOpen","isUnknownClient","itemPos","playersCacheSupport","roomInfo","twitchHistory","twitchUser","uuid","videoList"],[false,false,false,false,false,false,false,false,false,true,true,true,false,false]);
+		this.value = this.getAuto();
+		var _g = 0;
+		while(_g < o.length) {
+			var field = o[_g];
+			++_g;
+			switch(field.name) {
+			case "clientName":
+				this.value.clientName = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"clientName",assigned,this.value.clientName,pos);
+				break;
+			case "clients":
+				this.value.clients = this.loadObjectField(($_=new JsonParser_$b3a4781c98609b64e4a870171c45561f(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"clients",assigned,this.value.clients,pos);
+				break;
+			case "config":
+				this.value.config = this.loadObjectField(($_=new JsonParser_$fa535ffb25e1fd20341652f9be21e06e(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"config",assigned,this.value.config,pos);
+				break;
+			case "globalIp":
+				this.value.globalIp = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"globalIp",assigned,this.value.globalIp,pos);
+				break;
+			case "history":
+				this.value.history = this.loadObjectField(($_=new JsonParser_$d853ed77ba06d4925d9511d45b7002f6(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"history",assigned,this.value.history,pos);
+				break;
+			case "isPlaylistOpen":
+				this.value.isPlaylistOpen = this.loadObjectField(($_=new JsonParser_$c26f15e86e3de4c398a8273272aba034(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"isPlaylistOpen",assigned,this.value.isPlaylistOpen,pos);
+				break;
+			case "isUnknownClient":
+				this.value.isUnknownClient = this.loadObjectField(($_=new JsonParser_$c26f15e86e3de4c398a8273272aba034(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"isUnknownClient",assigned,this.value.isUnknownClient,pos);
+				break;
+			case "itemPos":
+				this.value.itemPos = this.loadObjectField(($_=new JsonParser_$1686a6c336b71b36d77354cea19a8b52(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"itemPos",assigned,this.value.itemPos,pos);
+				break;
+			case "playersCacheSupport":
+				this.value.playersCacheSupport = this.loadObjectField(($_=new JsonParser_$269e3fee3d557ee1c48cb89bee0049dc(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"playersCacheSupport",assigned,this.value.playersCacheSupport,pos);
+				break;
+			case "roomInfo":
+				this.value.roomInfo = this.loadObjectField(($_=new JsonParser_$0dffe3a174d03ce6bdcb9c8f73867e50(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"roomInfo",assigned,this.value.roomInfo,pos);
+				break;
+			case "twitchHistory":
+				this.value.twitchHistory = this.loadObjectField(($_=new JsonParser_$0756a7d02255d82d3ec21ea65f3e4bf5(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"twitchHistory",assigned,this.value.twitchHistory,pos);
+				break;
+			case "twitchUser":
+				this.value.twitchUser = this.loadObjectField(($_=new JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"twitchUser",assigned,this.value.twitchUser,pos);
+				break;
+			case "uuid":
+				this.value.uuid = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"uuid",assigned,this.value.uuid,pos);
+				break;
+			case "videoList":
+				this.value.videoList = this.loadObjectField(($_=new JsonParser_$acbf8fc6181cc1dcb443a91fcea5cf0c(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"videoList",assigned,this.value.videoList,pos);
+				break;
+			default:
+				this.errors.push(json2object_Error.UnknownVariable(field.name,this.putils.convertPosition(field.namePos)));
+			}
+		}
+		this.objectErrors(assigned,pos);
+	}
+	,getAuto: function() {
+		return { clientName : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), clients : new JsonParser_$b3a4781c98609b64e4a870171c45561f([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), config : new JsonParser_$fa535ffb25e1fd20341652f9be21e06e([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), globalIp : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), history : new JsonParser_$d853ed77ba06d4925d9511d45b7002f6([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isPlaylistOpen : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isUnknownClient : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), itemPos : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), playersCacheSupport : new JsonParser_$269e3fee3d557ee1c48cb89bee0049dc([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), roomInfo : new JsonParser_$0dffe3a174d03ce6bdcb9c8f73867e50([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchHistory : new JsonParser_$0756a7d02255d82d3ec21ea65f3e4bf5([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchUser : new JsonParser_$2947dfc032fa660ffe0c43d74df9d6b0([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), uuid : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), videoList : new JsonParser_$acbf8fc6181cc1dcb443a91fcea5cf0c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
+	}
+	,__class__: JsonParser_$516cb25aa87be2d35c26952ffa11e1ec
+});
 var JsonParser_$5696efcdbd81f0be9220dc4cfb255706 = function(errors,putils,errorType) {
 	if(errorType == null) {
 		errorType = 0;
@@ -1290,7 +1411,7 @@ JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.__name__ = true;
 JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.__super__ = json2object_reader_BaseParser;
 JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.prototype = $extend(json2object_reader_BaseParser.prototype,{
 	onIncorrectType: function(pos,variable) {
-		this.errors.push(json2object_Error.IncorrectType(variable,"{ ?updatePlaylist : Null<{ videoList : Array<VideoItem> }>, ?updateClients : Null<{ clients : Array<ClientData> }>, type : WsEventType, ?twitchMessage : Null<TwitchChatMessage>, ?twitchDeleteMessage : Null<{ id : String }>, ?twitchClearUser : Null<{ userName : String }>, ?togglePlaylistLock : Null<{ isOpen : Bool }>, ?toggleItemType : Null<{ pos : Int }>, ?skipVideo : Null<{ url : String }>, ?setTime : Null<{ time : Float }>, ?setRate : Null<{ rate : Float }>, ?setNextItem : Null<{ pos : Int }>, ?setLeader : Null<{ clientName : String }>, ?serverMessage : Null<{ textId : String }>, ?rewind : Null<{ time : Float }>, ?removeVideo : Null<{ url : String }>, ?progress : Null<{ type : ProgressType, ratio : Float, ?data : Null<String> }>, ?playItem : Null<{ pos : Int }>, ?play : Null<{ time : Float }>, ?pause : Null<{ time : Float }>, ?message : Null<{ text : String, clientName : String }>, ?logout : Null<{ oldClientName : String, clients : Array<ClientData>, clientName : String }>, ?login : Null<{ ?passHash : Null<String>, ?isUnknownClient : Null<Bool>, ?clients : Null<Array<ClientData>>, clientName : String }>, ?kickClient : Null<{ name : String }>, ?getTime : Null<GetTimeEvent>, ?dump : Null<{ data : String }>, ?connected : Null<{ videoList : Array<VideoItem>, uuid : String, ?twitchHistory : Null<Array<TwitchChatMessage>>, ?roomInfo : Null<RoomInfo>, playersCacheSupport : Array<PlayerType>, itemPos : Int, isUnknownClient : Bool, isPlaylistOpen : Bool, history : Array<Message>, globalIp : String, config : Config, clients : Array<ClientData>, clientName : String }>, ?banClient : Null<{ time : Float, name : String }>, ?addVideo : Null<{ item : VideoItem, atEnd : Bool }> }",pos));
+		this.errors.push(json2object_Error.IncorrectType(variable,"{ ?updatePlaylist : Null<{ videoList : Array<VideoItem> }>, ?updateClients : Null<{ clients : Array<ClientData> }>, type : WsEventType, ?twitchMessage : Null<TwitchChatMessage>, ?twitchDeleteMessage : Null<{ id : String }>, ?twitchClearUser : Null<{ userName : String }>, ?togglePlaylistLock : Null<{ isOpen : Bool }>, ?toggleItemType : Null<{ pos : Int }>, ?skipVideo : Null<{ url : String }>, ?setTime : Null<{ time : Float }>, ?setRate : Null<{ rate : Float }>, ?setNextItem : Null<{ pos : Int }>, ?setLeader : Null<{ clientName : String }>, ?serverMessage : Null<{ textId : String }>, ?sendTwitchMessage : Null<{ text : String }>, ?rewind : Null<{ time : Float }>, ?removeVideo : Null<{ url : String }>, ?progress : Null<{ type : ProgressType, ratio : Float, ?data : Null<String> }>, ?playItem : Null<{ pos : Int }>, ?play : Null<{ time : Float }>, ?pause : Null<{ time : Float }>, ?message : Null<{ text : String, clientName : String }>, ?logout : Null<{ oldClientName : String, clients : Array<ClientData>, clientName : String }>, ?login : Null<{ ?passHash : Null<String>, ?isUnknownClient : Null<Bool>, ?clients : Null<Array<ClientData>>, clientName : String }>, ?kickClient : Null<{ name : String }>, ?getTime : Null<GetTimeEvent>, ?dump : Null<{ data : String }>, ?connected : Null<{ videoList : Array<VideoItem>, uuid : String, ?twitchUser : Null<{ displayName : String, color : String }>, ?twitchHistory : Null<Array<TwitchChatMessage>>, ?roomInfo : Null<RoomInfo>, playersCacheSupport : Array<PlayerType>, itemPos : Int, isUnknownClient : Bool, isPlaylistOpen : Bool, history : Array<Message>, globalIp : String, config : Config, clients : Array<ClientData>, clientName : String }>, ?banClient : Null<{ time : Float, name : String }>, ?addVideo : Null<{ item : VideoItem, atEnd : Bool }> }",pos));
 		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
 	}
 	,loadJsonNull: function(pos,variable) {
@@ -1298,7 +1419,7 @@ JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.prototype = $extend(json2object_rea
 	}
 	,loadJsonObject: function(o,pos,variable) {
 		var assigned = new haxe_ds_StringMap();
-		this.objectSetupAssign(assigned,["addVideo","banClient","connected","dump","getTime","kickClient","login","logout","message","pause","play","playItem","progress","removeVideo","rewind","serverMessage","setLeader","setNextItem","setRate","setTime","skipVideo","toggleItemType","togglePlaylistLock","twitchClearUser","twitchDeleteMessage","twitchMessage","type","updateClients","updatePlaylist"],[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,true]);
+		this.objectSetupAssign(assigned,["addVideo","banClient","connected","dump","getTime","kickClient","login","logout","message","pause","play","playItem","progress","removeVideo","rewind","sendTwitchMessage","serverMessage","setLeader","setNextItem","setRate","setTime","skipVideo","toggleItemType","togglePlaylistLock","twitchClearUser","twitchDeleteMessage","twitchMessage","type","updateClients","updatePlaylist"],[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,true,false,true,true]);
 		this.value = this.getAuto();
 		var _g = 0;
 		while(_g < o.length) {
@@ -1312,7 +1433,7 @@ JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.prototype = $extend(json2object_rea
 				this.value.banClient = this.loadObjectField(($_=new JsonParser_$cceff829ad5e63207b6f78bebb03c69a(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"banClient",assigned,this.value.banClient,pos);
 				break;
 			case "connected":
-				this.value.connected = this.loadObjectField(($_=new JsonParser_$c752e27788e1b4e9bd7911b62ccd0193(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"connected",assigned,this.value.connected,pos);
+				this.value.connected = this.loadObjectField(($_=new JsonParser_$516cb25aa87be2d35c26952ffa11e1ec(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"connected",assigned,this.value.connected,pos);
 				break;
 			case "dump":
 				this.value.dump = this.loadObjectField(($_=new JsonParser_$dda5f87e2972892b16c7b833df96706a(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"dump",assigned,this.value.dump,pos);
@@ -1349,6 +1470,9 @@ JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.prototype = $extend(json2object_rea
 				break;
 			case "rewind":
 				this.value.rewind = this.loadObjectField(($_=new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"rewind",assigned,this.value.rewind,pos);
+				break;
+			case "sendTwitchMessage":
+				this.value.sendTwitchMessage = this.loadObjectField(($_=new JsonParser_$8d024ae1bad8354bdee75d7985c63dda(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"sendTwitchMessage",assigned,this.value.sendTwitchMessage,pos);
 				break;
 			case "serverMessage":
 				this.value.serverMessage = this.loadObjectField(($_=new JsonParser_$d1c1e71f4452df068de6cecc104f6dd6(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"serverMessage",assigned,this.value.serverMessage,pos);
@@ -1399,7 +1523,7 @@ JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9.prototype = $extend(json2object_rea
 		this.objectErrors(assigned,pos);
 	}
 	,getAuto: function() {
-		return { addVideo : new JsonParser_$17f62a9968afd16686d4888a98c34102([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), banClient : new JsonParser_$cceff829ad5e63207b6f78bebb03c69a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), connected : new JsonParser_$c752e27788e1b4e9bd7911b62ccd0193([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), dump : new JsonParser_$dda5f87e2972892b16c7b833df96706a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), getTime : new JsonParser_$feded5bdb427eb48f39e60029d5dca4a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), kickClient : new JsonParser_$b2777fc36a3f1c43a2ae7d80ba0572ca([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), login : new JsonParser_$128275a4734b926daca1924fc6a200c7([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), logout : new JsonParser_$8d3a3702ec359ae3022bce905b75550b([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), message : new JsonParser_$33c34d246ae14cf949ef186cb0e1d8eb([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), pause : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), play : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), playItem : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), progress : new JsonParser_$e15c2211613da80aa2992b6249949a65([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), removeVideo : new JsonParser_$bf1400338ef221d86126b3ec267cf395([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), rewind : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), serverMessage : new JsonParser_$d1c1e71f4452df068de6cecc104f6dd6([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setLeader : new JsonParser_$65985176838b1da92d970132a0cb6d58([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setNextItem : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setRate : new JsonParser_$359929cb56fda98b8740cbc66ef083c4([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setTime : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), skipVideo : new JsonParser_$bf1400338ef221d86126b3ec267cf395([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), toggleItemType : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), togglePlaylistLock : new JsonParser_$e5a960b500232cc84a0caf718de13706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchClearUser : new JsonParser_$3a002f2a2b1c504bd387f9f7fd8d7525([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchDeleteMessage : new JsonParser_$32c03aabcef388eb6fce93d2e977617c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchMessage : new JsonParser_$1ae96f35922a40461b8b7806494f4d16([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), type : new JsonParser_$d8e5213783812cec0906ca233f0379dc([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), updateClients : new JsonParser_$126814d365d277a375ef70de1963f53d([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), updatePlaylist : new JsonParser_$a82c17fc41c21179c58e1d406d2b20cd([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
+		return { addVideo : new JsonParser_$17f62a9968afd16686d4888a98c34102([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), banClient : new JsonParser_$cceff829ad5e63207b6f78bebb03c69a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), connected : new JsonParser_$516cb25aa87be2d35c26952ffa11e1ec([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), dump : new JsonParser_$dda5f87e2972892b16c7b833df96706a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), getTime : new JsonParser_$feded5bdb427eb48f39e60029d5dca4a([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), kickClient : new JsonParser_$b2777fc36a3f1c43a2ae7d80ba0572ca([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), login : new JsonParser_$128275a4734b926daca1924fc6a200c7([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), logout : new JsonParser_$8d3a3702ec359ae3022bce905b75550b([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), message : new JsonParser_$33c34d246ae14cf949ef186cb0e1d8eb([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), pause : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), play : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), playItem : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), progress : new JsonParser_$e15c2211613da80aa2992b6249949a65([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), removeVideo : new JsonParser_$bf1400338ef221d86126b3ec267cf395([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), rewind : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), sendTwitchMessage : new JsonParser_$8d024ae1bad8354bdee75d7985c63dda([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), serverMessage : new JsonParser_$d1c1e71f4452df068de6cecc104f6dd6([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setLeader : new JsonParser_$65985176838b1da92d970132a0cb6d58([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setNextItem : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setRate : new JsonParser_$359929cb56fda98b8740cbc66ef083c4([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), setTime : new JsonParser_$6340d11111c9ffddbd7ebb0d12d7c162([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), skipVideo : new JsonParser_$bf1400338ef221d86126b3ec267cf395([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), toggleItemType : new JsonParser_$5696efcdbd81f0be9220dc4cfb255706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), togglePlaylistLock : new JsonParser_$e5a960b500232cc84a0caf718de13706([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchClearUser : new JsonParser_$3a002f2a2b1c504bd387f9f7fd8d7525([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchDeleteMessage : new JsonParser_$32c03aabcef388eb6fce93d2e977617c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchMessage : new JsonParser_$1ae96f35922a40461b8b7806494f4d16([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), type : new JsonParser_$d8e5213783812cec0906ca233f0379dc([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), updateClients : new JsonParser_$126814d365d277a375ef70de1963f53d([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), updatePlaylist : new JsonParser_$a82c17fc41c21179c58e1d406d2b20cd([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
 	}
 	,__class__: JsonParser_$5f812affc76e9ba3f21130cdbd3b05d9
 });
@@ -1560,6 +1684,43 @@ JsonParser_$8871b23bf668dce843b8ea81dad413b9.prototype = $extend(json2object_rea
 		return { title : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), url : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
 	}
 	,__class__: JsonParser_$8871b23bf668dce843b8ea81dad413b9
+});
+var JsonParser_$8d024ae1bad8354bdee75d7985c63dda = function(errors,putils,errorType) {
+	if(errorType == null) {
+		errorType = 0;
+	}
+	json2object_reader_BaseParser.call(this,errors,putils,errorType);
+};
+JsonParser_$8d024ae1bad8354bdee75d7985c63dda.__name__ = true;
+JsonParser_$8d024ae1bad8354bdee75d7985c63dda.__super__ = json2object_reader_BaseParser;
+JsonParser_$8d024ae1bad8354bdee75d7985c63dda.prototype = $extend(json2object_reader_BaseParser.prototype,{
+	onIncorrectType: function(pos,variable) {
+		this.errors.push(json2object_Error.IncorrectType(variable,"{ text : String }",pos));
+		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
+	}
+	,loadJsonNull: function(pos,variable) {
+		this.value = null;
+	}
+	,loadJsonObject: function(o,pos,variable) {
+		var assigned = new haxe_ds_StringMap();
+		this.objectSetupAssign(assigned,["text"],[false]);
+		this.value = this.getAuto();
+		var _g = 0;
+		while(_g < o.length) {
+			var field = o[_g];
+			++_g;
+			if(field.name == "text") {
+				this.value.text = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"text",assigned,this.value.text,pos);
+			} else {
+				this.errors.push(json2object_Error.UnknownVariable(field.name,this.putils.convertPosition(field.namePos)));
+			}
+		}
+		this.objectErrors(assigned,pos);
+	}
+	,getAuto: function() {
+		return { text : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
+	}
+	,__class__: JsonParser_$8d024ae1bad8354bdee75d7985c63dda
 });
 var JsonParser_$8d3a3702ec359ae3022bce905b75550b = function(errors,putils,errorType) {
 	if(errorType == null) {
@@ -1892,81 +2053,6 @@ JsonParser_$c26f15e86e3de4c398a8273272aba034.prototype = $extend(json2object_rea
 	}
 	,__class__: JsonParser_$c26f15e86e3de4c398a8273272aba034
 });
-var JsonParser_$c752e27788e1b4e9bd7911b62ccd0193 = function(errors,putils,errorType) {
-	if(errorType == null) {
-		errorType = 0;
-	}
-	json2object_reader_BaseParser.call(this,errors,putils,errorType);
-};
-JsonParser_$c752e27788e1b4e9bd7911b62ccd0193.__name__ = true;
-JsonParser_$c752e27788e1b4e9bd7911b62ccd0193.__super__ = json2object_reader_BaseParser;
-JsonParser_$c752e27788e1b4e9bd7911b62ccd0193.prototype = $extend(json2object_reader_BaseParser.prototype,{
-	onIncorrectType: function(pos,variable) {
-		this.errors.push(json2object_Error.IncorrectType(variable,"{ videoList : Array<VideoItem>, uuid : String, ?twitchHistory : Null<Array<TwitchChatMessage>>, ?roomInfo : Null<RoomInfo>, playersCacheSupport : Array<PlayerType>, itemPos : Int, isUnknownClient : Bool, isPlaylistOpen : Bool, history : Array<Message>, globalIp : String, config : Config, clients : Array<ClientData>, clientName : String }",pos));
-		json2object_reader_BaseParser.prototype.onIncorrectType.call(this,pos,variable);
-	}
-	,loadJsonNull: function(pos,variable) {
-		this.value = null;
-	}
-	,loadJsonObject: function(o,pos,variable) {
-		var assigned = new haxe_ds_StringMap();
-		this.objectSetupAssign(assigned,["clientName","clients","config","globalIp","history","isPlaylistOpen","isUnknownClient","itemPos","playersCacheSupport","roomInfo","twitchHistory","uuid","videoList"],[false,false,false,false,false,false,false,false,false,true,true,false,false]);
-		this.value = this.getAuto();
-		var _g = 0;
-		while(_g < o.length) {
-			var field = o[_g];
-			++_g;
-			switch(field.name) {
-			case "clientName":
-				this.value.clientName = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"clientName",assigned,this.value.clientName,pos);
-				break;
-			case "clients":
-				this.value.clients = this.loadObjectField(($_=new JsonParser_$b3a4781c98609b64e4a870171c45561f(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"clients",assigned,this.value.clients,pos);
-				break;
-			case "config":
-				this.value.config = this.loadObjectField(($_=new JsonParser_$fa535ffb25e1fd20341652f9be21e06e(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"config",assigned,this.value.config,pos);
-				break;
-			case "globalIp":
-				this.value.globalIp = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"globalIp",assigned,this.value.globalIp,pos);
-				break;
-			case "history":
-				this.value.history = this.loadObjectField(($_=new JsonParser_$d853ed77ba06d4925d9511d45b7002f6(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"history",assigned,this.value.history,pos);
-				break;
-			case "isPlaylistOpen":
-				this.value.isPlaylistOpen = this.loadObjectField(($_=new JsonParser_$c26f15e86e3de4c398a8273272aba034(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"isPlaylistOpen",assigned,this.value.isPlaylistOpen,pos);
-				break;
-			case "isUnknownClient":
-				this.value.isUnknownClient = this.loadObjectField(($_=new JsonParser_$c26f15e86e3de4c398a8273272aba034(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"isUnknownClient",assigned,this.value.isUnknownClient,pos);
-				break;
-			case "itemPos":
-				this.value.itemPos = this.loadObjectField(($_=new JsonParser_$1686a6c336b71b36d77354cea19a8b52(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"itemPos",assigned,this.value.itemPos,pos);
-				break;
-			case "playersCacheSupport":
-				this.value.playersCacheSupport = this.loadObjectField(($_=new JsonParser_$269e3fee3d557ee1c48cb89bee0049dc(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"playersCacheSupport",assigned,this.value.playersCacheSupport,pos);
-				break;
-			case "roomInfo":
-				this.value.roomInfo = this.loadObjectField(($_=new JsonParser_$0dffe3a174d03ce6bdcb9c8f73867e50(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"roomInfo",assigned,this.value.roomInfo,pos);
-				break;
-			case "twitchHistory":
-				this.value.twitchHistory = this.loadObjectField(($_=new JsonParser_$0756a7d02255d82d3ec21ea65f3e4bf5(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"twitchHistory",assigned,this.value.twitchHistory,pos);
-				break;
-			case "uuid":
-				this.value.uuid = this.loadObjectField(($_=new JsonParser_$27118326006d3829667a400ad23d5d98(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"uuid",assigned,this.value.uuid,pos);
-				break;
-			case "videoList":
-				this.value.videoList = this.loadObjectField(($_=new JsonParser_$acbf8fc6181cc1dcb443a91fcea5cf0c(this.errors,this.putils,1),$bind($_,$_.loadJson)),field,"videoList",assigned,this.value.videoList,pos);
-				break;
-			default:
-				this.errors.push(json2object_Error.UnknownVariable(field.name,this.putils.convertPosition(field.namePos)));
-			}
-		}
-		this.objectErrors(assigned,pos);
-	}
-	,getAuto: function() {
-		return { clientName : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), clients : new JsonParser_$b3a4781c98609b64e4a870171c45561f([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), config : new JsonParser_$fa535ffb25e1fd20341652f9be21e06e([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), globalIp : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), history : new JsonParser_$d853ed77ba06d4925d9511d45b7002f6([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isPlaylistOpen : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), isUnknownClient : new JsonParser_$c26f15e86e3de4c398a8273272aba034([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), itemPos : new JsonParser_$1686a6c336b71b36d77354cea19a8b52([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), playersCacheSupport : new JsonParser_$269e3fee3d557ee1c48cb89bee0049dc([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), roomInfo : new JsonParser_$0dffe3a174d03ce6bdcb9c8f73867e50([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), twitchHistory : new JsonParser_$0756a7d02255d82d3ec21ea65f3e4bf5([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), uuid : new JsonParser_$27118326006d3829667a400ad23d5d98([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1))), videoList : new JsonParser_$acbf8fc6181cc1dcb443a91fcea5cf0c([],this.putils,0).loadJson(new hxjsonast_Json(hxjsonast_JsonValue.JNull,new hxjsonast_Position("",0,1)))};
-	}
-	,__class__: JsonParser_$c752e27788e1b4e9bd7911b62ccd0193
-});
 var JsonParser_$cceff829ad5e63207b6f78bebb03c69a = function(errors,putils,errorType) {
 	if(errorType == null) {
 		errorType = 0;
@@ -2247,7 +2333,7 @@ JsonParser_$d8e5213783812cec0906ca233f0379dc.prototype = $extend(json2object_rea
 		this.value = null;
 	}
 	,loadJsonString: function(s,pos,variable) {
-		this.value = this.loadString(s,pos,variable,["Connected","Disconnected","Login","PasswordRequest","LoginError","Logout","Message","ServerMessage","Progress","UpdateClients","BanClient","KickClient","AddVideo","RemoveVideo","SkipVideo","VideoLoaded","Pause","Play","GetTime","SetTime","SetRate","Rewind","Flashback","SetLeader","PlayItem","SetNextItem","ToggleItemType","ClearChat","ClearPlaylist","ShufflePlaylist","UpdatePlaylist","TogglePlaylistLock","Dump","CrashTest","TwitchMessage","TwitchDeleteMessage","TwitchClearUser"],"Connected");
+		this.value = this.loadString(s,pos,variable,["Connected","Disconnected","Login","PasswordRequest","LoginError","Logout","Message","ServerMessage","Progress","UpdateClients","BanClient","KickClient","AddVideo","RemoveVideo","SkipVideo","VideoLoaded","Pause","Play","GetTime","SetTime","SetRate","Rewind","Flashback","SetLeader","PlayItem","SetNextItem","ToggleItemType","ClearChat","ClearPlaylist","ShufflePlaylist","UpdatePlaylist","TogglePlaylistLock","Dump","CrashTest","TwitchMessage","TwitchDeleteMessage","TwitchClearUser","SendTwitchMessage"],"Connected");
 	}
 	,__class__: JsonParser_$d8e5213783812cec0906ca233f0379dc
 });
@@ -4366,6 +4452,10 @@ server_HttpServer.prototype = {
 		} catch( _g ) {
 			url = new js_node_url_URL("/","http://localhost");
 		}
+		if(StringTools.startsWith(url.pathname,"/auth/twitch/")) {
+			this.main.twitchAuth.handleRequest(req,res,url);
+			return;
+		}
 		if(req.method != "POST") {
 			var redirect = this.getRoomRedirect(url.pathname);
 			if(redirect != null) {
@@ -4537,7 +4627,7 @@ server_HttpServer.prototype = {
 			}
 		});
 		stream.on("error",function(err) {
-			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 242, className : "server.HttpServer", methodName : "uploadFile"});
+			haxe_Log.trace(err,{ fileName : "src/server/HttpServer.hx", lineNumber : 246, className : "server.HttpServer", methodName : "uploadFile"});
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File write stream error."});
 			var _this = _gthis.uploadingFilesSizes;
 			if(Object.prototype.hasOwnProperty.call(_this.h,filePath)) {
@@ -4550,7 +4640,7 @@ server_HttpServer.prototype = {
 			_gthis.cache.remove(name);
 		});
 		req.on("error",function(err) {
-			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 249, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
+			haxe_Log.trace("Request Error:",{ fileName : "src/server/HttpServer.hx", lineNumber : 253, className : "server.HttpServer", methodName : "uploadFile", customParams : [err]});
 			stream.destroy();
 			tools_HttpServerTools.json(tools_HttpServerTools.status(res,500),{ info : "File request error."});
 			var _this = _gthis.uploadingFilesSizes;
@@ -4579,7 +4669,7 @@ server_HttpServer.prototype = {
 			var jsonParser = new JsonParser_$f3c29c0813c93ee49a61ccf072b8a177();
 			var jsonData = jsonParser.fromJson(body);
 			if(jsonParser.errors.length > 0) {
-				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 275, className : "server.HttpServer", methodName : "finishSetup"});
+				haxe_Log.trace(json2object_ErrorUtils.convertErrorArray(jsonParser.errors),{ fileName : "src/server/HttpServer.hx", lineNumber : 279, className : "server.HttpServer", methodName : "finishSetup"});
 				tools_HttpServerTools.json(tools_HttpServerTools.status(res,400),{ success : false, errors : []});
 				return;
 			}
@@ -4951,6 +5041,7 @@ var server_Main = function(opts) {
 	var tmp = env.TWITCH_CLIENT_ID;
 	var tmp1 = env.TWITCH_CLIENT_SECRET;
 	server_twitch_TwitchApi.init(tmp != null ? tmp : this.config.twitchClientId,tmp1 != null ? tmp1 : this.config.twitchClientSecret);
+	this.twitchAuth = new server_twitch_TwitchAuth(this);
 	this.consoleInput = new server_ConsoleInput(this);
 	this.consoleInput.initConsoleInput();
 	this.cache = new server_cache_Cache(this,this.cacheDir);
@@ -4985,7 +5076,7 @@ var server_Main = function(opts) {
 	preparePort = function() {
 		server_Utils.isPortFree(_gthis.port,function(isFree) {
 			if(!isFree && attempts > 0) {
-				haxe_Log.trace("Warning: port " + _gthis.port + " is already in use. Changed to " + (_gthis.port + 1),{ fileName : "src/server/Main.hx", lineNumber : 142, className : "server.Main", methodName : "new"});
+				haxe_Log.trace("Warning: port " + _gthis.port + " is already in use. Changed to " + (_gthis.port + 1),{ fileName : "src/server/Main.hx", lineNumber : 144, className : "server.Main", methodName : "new"});
 				attempts -= 1;
 				_gthis.port++;
 				preparePort();
@@ -5049,16 +5140,16 @@ server_Main.prototype = {
 		var protocol = ssl == null ? "http" : "https";
 		var port = this.getPort(protocol);
 		var colonPort = this.isDefaultPort() ? "" : ":" + port;
-		haxe_Log.trace("Local: " + protocol + "://" + this.localIp + colonPort,{ fileName : "src/server/Main.hx", lineNumber : 172, className : "server.Main", methodName : "runServer"});
+		haxe_Log.trace("Local: " + protocol + "://" + this.localIp + colonPort,{ fileName : "src/server/Main.hx", lineNumber : 174, className : "server.Main", methodName : "runServer"});
 		if(this.config.localNetworkOnly) {
-			haxe_Log.trace("Global network is disabled in config",{ fileName : "src/server/Main.hx", lineNumber : 174, className : "server.Main", methodName : "runServer"});
+			haxe_Log.trace("Global network is disabled in config",{ fileName : "src/server/Main.hx", lineNumber : 176, className : "server.Main", methodName : "runServer"});
 		} else if(!this.isNoState) {
 			server_Utils.getGlobalIp(function(ip) {
 				if(ip.indexOf(":") != -1) {
 					ip = "[" + ip + "]";
 				}
 				_gthis.globalIp = ip;
-				haxe_Log.trace("Global: " + protocol + "://" + _gthis.globalIp + colonPort,{ fileName : "src/server/Main.hx", lineNumber : 180, className : "server.Main", methodName : "runServer"});
+				haxe_Log.trace("Global: " + protocol + "://" + _gthis.globalIp + colonPort,{ fileName : "src/server/Main.hx", lineNumber : 182, className : "server.Main", methodName : "runServer"});
 			});
 		}
 		var dir = "" + this.rootDir + "/res";
@@ -5079,7 +5170,7 @@ server_Main.prototype = {
 					redirectHttpServer.listen(80);
 				} catch( _g ) {
 					var _g1 = haxe_Exception.caught(_g);
-					haxe_Log.trace("Cannot run http server on port 80 for https redirects:",{ fileName : "src/server/Main.hx", lineNumber : 206, className : "server.Main", methodName : "runServer", customParams : [_g1]});
+					haxe_Log.trace("Cannot run http server on port 80 for https redirects:",{ fileName : "src/server/Main.hx", lineNumber : 208, className : "server.Main", methodName : "runServer", customParams : [_g1]});
 				}
 			}
 			server = js_node_Https.createServer({ key : ssl.key, cert : ssl.cert},$bind(httpServer,httpServer.serveFiles));
@@ -5116,10 +5207,10 @@ server_Main.prototype = {
 			return { key : key, cert : cert};
 		}
 		if(!sys_FileSystem.exists(config.sslKeyPemPath)) {
-			haxe_Log.trace("sslKeyPemPath: absolute file path not found: " + config.sslKeyPemPath,{ fileName : "src/server/Main.hx", lineNumber : 244, className : "server.Main", methodName : "getSslConfig"});
+			haxe_Log.trace("sslKeyPemPath: absolute file path not found: " + config.sslKeyPemPath,{ fileName : "src/server/Main.hx", lineNumber : 246, className : "server.Main", methodName : "getSslConfig"});
 		}
 		if(!sys_FileSystem.exists(config.sslCertPemPath)) {
-			haxe_Log.trace("sslCertPemPath: absolute file path not found: " + config.sslCertPemPath,{ fileName : "src/server/Main.hx", lineNumber : 246, className : "server.Main", methodName : "getSslConfig"});
+			haxe_Log.trace("sslCertPemPath: absolute file path not found: " + config.sslCertPemPath,{ fileName : "src/server/Main.hx", lineNumber : 248, className : "server.Main", methodName : "getSslConfig"});
 		}
 		return null;
 	}
@@ -5176,7 +5267,7 @@ server_Main.prototype = {
 			var field = _g1[_g];
 			++_g;
 			if(Reflect.field(config,field) == null) {
-				haxe_Log.trace("Warning: config field \"" + field + "\" is unknown",{ fileName : "src/server/Main.hx", lineNumber : 291, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: config field \"" + field + "\" is unknown",{ fileName : "src/server/Main.hx", lineNumber : 293, className : "server.Main", methodName : "getUserConfig"});
 			}
 			config[field] = Reflect.field(customConfig,field);
 		}
@@ -5187,14 +5278,14 @@ server_Main.prototype = {
 			var emote = _g1[_g];
 			++_g;
 			if(emoteCopies_h[emote.name]) {
-				haxe_Log.trace("Warning: emote name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 297, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: emote name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 299, className : "server.Main", methodName : "getUserConfig"});
 			}
 			emoteCopies_h[emote.name] = true;
 			if(!this.verbose) {
 				continue;
 			}
 			if(emoteCopies_h[emote.image]) {
-				haxe_Log.trace("Warning: emote url of name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 301, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: emote url of name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 303, className : "server.Main", methodName : "getUserConfig"});
 			}
 			emoteCopies_h[emote.image] = true;
 		}
@@ -5232,7 +5323,7 @@ server_Main.prototype = {
 	}
 	,logError: function(type,data) {
 		this.cache.removeOlderCache(1048576);
-		haxe_Log.trace(type,{ fileName : "src/server/Main.hx", lineNumber : 340, className : "server.Main", methodName : "logError", customParams : [data]});
+		haxe_Log.trace(type,{ fileName : "src/server/Main.hx", lineNumber : 342, className : "server.Main", methodName : "logError", customParams : [data]});
 		var crashesFolder = "" + this.userDir + "/crashes";
 		server_Utils.ensureDir(crashesFolder);
 		var name = DateTools.format(new Date(),"%Y-%m-%d_%H_%M_%S") + "-" + type;
@@ -5254,7 +5345,7 @@ server_Main.prototype = {
 			if(_gthis.get_clients().length == 0) {
 				return;
 			}
-			haxe_Log.trace("Ping " + url,{ fileName : "src/server/Main.hx", lineNumber : 353, className : "server.Main", methodName : "initIntergationHandlers"});
+			haxe_Log.trace("Ping " + url,{ fileName : "src/server/Main.hx", lineNumber : 355, className : "server.Main", methodName : "initIntergationHandlers"});
 			js_node_Http.get(url,null,function(r) {
 			});
 		};
@@ -5273,13 +5364,13 @@ server_Main.prototype = {
 		password += this.config.salt;
 		var hash = haxe_crypto_Sha256.encode(password);
 		this.userList.admins.push({ name : name, hash : hash});
-		haxe_Log.trace("Admin " + name + " added.",{ fileName : "src/server/Main.hx", lineNumber : 374, className : "server.Main", methodName : "addAdmin"});
+		haxe_Log.trace("Admin " + name + " added.",{ fileName : "src/server/Main.hx", lineNumber : 376, className : "server.Main", methodName : "addAdmin"});
 	}
 	,removeAdmin: function(name) {
 		HxOverrides.remove(this.userList.admins,Lambda.find(this.userList.admins,function(item) {
 			return item.name == name;
 		}));
-		haxe_Log.trace("Admin " + name + " removed.",{ fileName : "src/server/Main.hx", lineNumber : 381, className : "server.Main", methodName : "removeAdmin"});
+		haxe_Log.trace("Admin " + name + " removed.",{ fileName : "src/server/Main.hx", lineNumber : 383, className : "server.Main", methodName : "removeAdmin"});
 	}
 	,hasAdmins: function() {
 		return this.userList.admins.length > 0;
@@ -5512,6 +5603,7 @@ server_Room.prototype = {
 		var client = new Client(ws,req,id,name,0);
 		client.uuid = uuid;
 		client.setGroupFlag(ClientGroup.Admin,isAdmin);
+		this.attachTwitchIdentity(client,req);
 		this.clients.push(client);
 		this.emptySince = 0;
 		var tmp = this.twitchChat;
@@ -5526,7 +5618,7 @@ server_Room.prototype = {
 			var obj = _gthis.wsEventParser.fromJson(data.toString());
 			if(_gthis.wsEventParser.errors.length > 0 || _gthis.noTypeObj(obj)) {
 				var errors = "" + ("Wrong request for type \"" + obj.type + "\":") + "\n" + json2object_ErrorUtils.convertErrorArray(_gthis.wsEventParser.errors);
-				haxe_Log.trace(errors,{ fileName : "src/server/Room.hx", lineNumber : 269, className : "server.Room", methodName : "onConnect"});
+				haxe_Log.trace(errors,{ fileName : "src/server/Room.hx", lineNumber : 270, className : "server.Room", methodName : "onConnect"});
 				_gthis.serverMessage(client,errors);
 				return;
 			}
@@ -5535,6 +5627,33 @@ server_Room.prototype = {
 		ws.on("close",function(err) {
 			_gthis.onMessage(client,{ type : "Disconnected"},true);
 		});
+	}
+	,attachTwitchIdentity: function(client,req) {
+		var tmp = this.main.twitchAuth.getSessionFromReq(req);
+		if(tmp == null) {
+			return;
+		}
+		var session = tmp.session;
+		client.twitchSessionId = tmp.id;
+		client.twitchUserId = session.userId;
+		client.twitchDisplayName = session.displayName;
+		client.twitchColor = session.color;
+		var name = session.displayName;
+		if(this.isBadClientName(name.toLowerCase())) {
+			name = session.login;
+		}
+		var unique = name;
+		var i = 2;
+		while(Lambda.exists(this.clients,function(c) {
+			return c.name.toLowerCase() == unique.toLowerCase();
+		})) {
+			unique = "" + name + "-" + i;
+			++i;
+		}
+		if(!this.isBadClientName(unique.toLowerCase())) {
+			client.name = unique;
+			client.setGroupFlag(ClientGroup.User,true);
+		}
 	}
 	,noTypeObj: function(data) {
 		if(data.type == "GetTime") {
@@ -5727,21 +5846,29 @@ server_Room.prototype = {
 			var tmp7 = this.main.playersCacheSupport;
 			var tmp8 = this.getRoomInfo();
 			var tmp9 = this.twitchChat;
-			this.send(client1,{ type : "Connected", connected : { uuid : client2, config : tmp, history : tmp1, isUnknownClient : true, clientName : client3, clients : tmp2, videoList : tmp3, isPlaylistOpen : tmp4, itemPos : tmp5, globalIp : tmp6, playersCacheSupport : tmp7, roomInfo : tmp8, twitchHistory : tmp9 != null ? tmp9.getHistory() : null}});
+			var tmp10 = tmp9 != null ? tmp9.getHistory() : null;
+			var tmp9;
+			if(client.twitchDisplayName == null) {
+				tmp9 = null;
+			} else {
+				var tmp11 = client.twitchColor;
+				tmp9 = { displayName : client.twitchDisplayName, color : tmp11 != null ? tmp11 : ""};
+			}
+			this.send(client1,{ type : "Connected", connected : { uuid : client2, config : tmp, history : tmp1, isUnknownClient : true, clientName : client3, clients : tmp2, videoList : tmp3, isPlaylistOpen : tmp4, itemPos : tmp5, globalIp : tmp6, playersCacheSupport : tmp7, roomInfo : tmp8, twitchHistory : tmp10, twitchUser : tmp9}});
 			this.sendClientListExcept(client);
 			break;
 		case "CrashTest":
 			if((client.group & 8) == 0) {
 				return;
 			}
-			haxe_Log.trace("Crashing...",{ fileName : "src/server/Room.hx", lineNumber : 795, className : "server.Room", methodName : "onMessage"});
+			haxe_Log.trace("Crashing...",{ fileName : "src/server/Room.hx", lineNumber : 822, className : "server.Room", methodName : "onMessage"});
 			null[1]++;
 			break;
 		case "Disconnected":
 			if(!internal) {
 				return;
 			}
-			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 336, className : "server.Room", methodName : "onMessage", customParams : ["Client " + client.name + " disconnected from " + this.slug]});
+			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 363, className : "server.Room", methodName : "onMessage", customParams : ["Client " + client.name + " disconnected from " + this.slug]});
 			server_Utils.sortedPush(this.freeIds,client.id);
 			HxOverrides.remove(this.clients,client);
 			var tmp = this.twitchChat;
@@ -5887,7 +6014,7 @@ server_Room.prototype = {
 				this.send(client,{ type : "LoginError"});
 				return;
 			}
-			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 429, className : "server.Room", methodName : "onMessage", customParams : ["Client " + client.name + " logged as " + name]});
+			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 456, className : "server.Room", methodName : "onMessage", customParams : ["Client " + client.name + " logged as " + name]});
 			client.name = name;
 			client.setGroupFlag(ClientGroup.User,true);
 			this.checkBan(client);
@@ -5900,7 +6027,7 @@ server_Room.prototype = {
 			var oldName = client.name;
 			client.name = "Guest " + (this.clients.indexOf(client) + 1);
 			client.setGroupFlag(ClientGroup.User,false);
-			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 450, className : "server.Room", methodName : "onMessage", customParams : ["Client " + oldName + " logout to " + client.name]});
+			haxe_Log.trace(HxOverrides.dateStr(new Date()),{ fileName : "src/server/Room.hx", lineNumber : 477, className : "server.Room", methodName : "onMessage", customParams : ["Client " + oldName + " logout to " + client.name]});
 			this.send(client,{ type : data.type, logout : { oldClientName : oldName, clientName : client.name, clients : this.clientList()}});
 			this.sendClientListExcept(client);
 			break;
@@ -6024,6 +6151,40 @@ server_Room.prototype = {
 			this.saveFlashbackTime(_this.items[_this.pos]);
 			this.videoTimer.setTime(data.rewind.time);
 			this.broadcast({ type : data.type, rewind : data.rewind});
+			break;
+		case "SendTwitchMessage":
+			var tmp = this.twitchChat;
+			if(tmp == null) {
+				return;
+			}
+			if(client.twitchSessionId == null) {
+				this.serverMessage(client,"Log in with Twitch to chat.");
+				return;
+			}
+			var broadcasterId = tmp.roomId;
+			if(broadcasterId == null) {
+				this.serverMessage(client,"Twitch chat is still connecting, try again.");
+				return;
+			}
+			var text = StringTools.trim(data.sendTwitchMessage.text);
+			if(text.length == 0) {
+				return;
+			}
+			var now = new Date().getTime();
+			if(now - client.lastTwitchMessageTime < 1000) {
+				return;
+			}
+			client.lastTwitchMessageTime = now;
+			this.main.twitchAuth.sendChatMessage(client.twitchSessionId,broadcasterId,text,function(sent,reason) {
+				if(sent) {
+					return;
+				}
+				if(reason == "twitchSessionExpiredError") {
+					_gthis.serverMessage(client,"Twitch login expired, please log in again.");
+				} else {
+					_gthis.serverMessage(client,"Message not sent: " + reason);
+				}
+			});
 			break;
 		case "ServerMessage":
 			break;
@@ -6239,7 +6400,7 @@ server_Room.prototype = {
 			client.setGroupFlag(ClientGroup.Banned,!isOutdated);
 			if(isOutdated) {
 				HxOverrides.remove(this.main.userList.bans,ban);
-				haxe_Log.trace("" + client.name + " ban removed",{ fileName : "src/server/Room.hx", lineNumber : 897, className : "server.Room", methodName : "checkBan"});
+				haxe_Log.trace("" + client.name + " ban removed",{ fileName : "src/server/Room.hx", lineNumber : 949, className : "server.Room", methodName : "checkBan"});
 				this.sendClientList();
 			}
 			break;
@@ -7645,7 +7806,7 @@ server_twitch_TwitchApi.init = function(id,secret) {
 		server_twitch_TwitchApi.clientSecret = secret;
 	}
 	if(!server_twitch_TwitchApi.get_isConfigured()) {
-		haxe_Log.trace("Note: TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET are not set, Twitch badges and login are disabled",{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 27, className : "server.twitch.TwitchApi", methodName : "init"});
+		haxe_Log.trace("Note: TWITCH_CLIENT_ID / TWITCH_CLIENT_SECRET are not set, Twitch badges and login are disabled",{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 29, className : "server.twitch.TwitchApi", methodName : "init"});
 	}
 };
 server_twitch_TwitchApi.fetchJson = function(url,opts) {
@@ -7684,7 +7845,7 @@ server_twitch_TwitchApi.getBadges = function(roomId) {
 	while(_g < _g1) {
 		var i = _g++;
 		result[i] = _this[i].catch(function(err) {
-			haxe_Log.trace("Twitch badges request failed: " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 73, className : "server.twitch.TwitchApi", methodName : "getBadges"});
+			haxe_Log.trace("Twitch badges request failed: " + err,{ fileName : "src/server/twitch/TwitchApi.hx", lineNumber : 75, className : "server.twitch.TwitchApi", methodName : "getBadges"});
 			return null;
 		});
 	}
@@ -7715,6 +7876,296 @@ server_twitch_TwitchApi.getBadges = function(roomId) {
 		}
 		return map;
 	});
+};
+var server_twitch_TwitchAuth = function(main) {
+	this.pendingStates = new haxe_ds_StringMap();
+	this.sessions = new haxe_ds_StringMap();
+	this.main = main;
+	this.sessionsPath = "" + main.userDir + "/twitch-sessions.json";
+	this.loadSessions();
+};
+server_twitch_TwitchAuth.__name__ = true;
+server_twitch_TwitchAuth.prototype = {
+	loadSessions: function() {
+		if(this.main.isNoState) {
+			return;
+		}
+		if(!sys_FileSystem.exists(this.sessionsPath)) {
+			return;
+		}
+		try {
+			var store = JSON.parse(js_node_Fs.readFileSync(this.sessionsPath,{ encoding : "utf8"}));
+			var _g = 0;
+			var _g1 = Reflect.fields(store.sessions);
+			while(_g < _g1.length) {
+				var id = _g1[_g];
+				++_g;
+				this.sessions.h[id] = Reflect.field(store.sessions,id);
+			}
+		} catch( _g ) {
+			haxe_Log.trace("Failed to load twitch sessions: " + Std.string(haxe_Exception.caught(_g)),{ fileName : "src/server/twitch/TwitchAuth.hx", lineNumber : 57, className : "server.twitch.TwitchAuth", methodName : "loadSessions"});
+		}
+	}
+	,saveSessions: function() {
+		if(this.main.isNoState) {
+			return;
+		}
+		var store = { sessions : { }};
+		var h = this.sessions.h;
+		var _g_keys = Object.keys(h);
+		var _g_length = _g_keys.length;
+		var _g_current = 0;
+		while(_g_current < _g_length) {
+			var key = _g_keys[_g_current++];
+			store.sessions[key] = h[key];
+		}
+		server_Utils.ensureDir(this.main.userDir);
+		js_node_Fs.writeFileSync(this.sessionsPath,JSON.stringify(store,null,"\t"));
+	}
+	,baseUrl: function() {
+		var env = process.env;
+		var tmp = env.BASE_URL;
+		var url = tmp != null ? tmp : this.main.config.baseUrl;
+		if(url != null && url.length > 0) {
+			if(StringTools.endsWith(url,"/")) {
+				return HxOverrides.substr(url,0,url.length - 1);
+			} else {
+				return url;
+			}
+		}
+		return "http://localhost:" + this.main.port;
+	}
+	,redirectUri: function() {
+		return "" + this.baseUrl() + "/auth/twitch/callback";
+	}
+	,isSecure: function() {
+		return StringTools.startsWith(this.baseUrl(),"https:");
+	}
+	,handleRequest: function(req,res,url) {
+		switch(url.pathname) {
+		case "/auth/twitch/callback":
+			this.onCallback(req,res,url);
+			break;
+		case "/auth/twitch/login":
+			this.onLogin(req,res,url);
+			break;
+		case "/auth/twitch/logout":
+			this.onLogout(req,res);
+			break;
+		default:
+			res.statusCode = 404;
+			res.end("Not found");
+		}
+	}
+	,onLogin: function(req,res,url) {
+		if(!server_twitch_TwitchApi.get_isConfigured()) {
+			res.statusCode = 503;
+			res.end("Twitch login is not configured on this server.");
+			return;
+		}
+		var tmp = url.searchParams.get("room");
+		var state = this.randomToken();
+		var this1 = this.pendingStates;
+		var v = { room : tmp != null ? tmp : "", time : new Date().getTime()};
+		this1.h[state] = v;
+		this.cleanupStates();
+		var authUrl = "https://id.twitch.tv/oauth2/authorize" + ("?client_id=" + server_twitch_TwitchApi.clientId) + ("&redirect_uri=" + encodeURIComponent(this.redirectUri())) + "&response_type=code" + ("&scope=" + encodeURIComponent("user:write:chat")) + ("&state=" + state);
+		tools_HttpServerTools.redirect(res,authUrl);
+	}
+	,onCallback: function(req,res,url) {
+		var _gthis = this;
+		var tmp = url.searchParams.get("state");
+		var state = tmp != null ? tmp : "";
+		var pending = this.pendingStates.h[state];
+		if(pending == null) {
+			res.statusCode = 400;
+			res.end("Invalid or expired state, please try logging in again.");
+			return;
+		}
+		var _this = this.pendingStates;
+		if(Object.prototype.hasOwnProperty.call(_this.h,state)) {
+			delete(_this.h[state]);
+		}
+		var room = pending.room.length > 0 ? pending.room : this.main.rooms.defaultRoom.slug;
+		var code = url.searchParams.get("code");
+		if(code == null) {
+			tools_HttpServerTools.redirect(res,"/" + room);
+			return;
+		}
+		this.exchangeCode(code).then(function(session) {
+			var sessionId = _gthis.randomToken();
+			_gthis.sessions.h[sessionId] = session;
+			_gthis.saveSessions();
+			var secure = _gthis.isSecure() ? " Secure;" : "";
+			res.setHeader("set-cookie","synctube_twitch" + "=" + sessionId + "; Max-Age=" + 2592000 + "; Path=/; HttpOnly;" + secure + " SameSite=Lax");
+			tools_HttpServerTools.redirect(res,"/" + room);
+			haxe_Log.trace("Twitch login: " + session.displayName + " (" + session.login + ")",{ fileName : "src/server/twitch/TwitchAuth.hx", lineNumber : 146, className : "server.twitch.TwitchAuth", methodName : "onCallback"});
+		}).catch(function(err) {
+			haxe_Log.trace("Twitch login failed: " + err,{ fileName : "src/server/twitch/TwitchAuth.hx", lineNumber : 148, className : "server.twitch.TwitchAuth", methodName : "onCallback"});
+			res.statusCode = 502;
+			res.end("Twitch login failed, please try again.");
+		});
+	}
+	,onLogout: function(req,res) {
+		var found = this.getSessionFromReq(req);
+		if(found != null) {
+			var key = found.id;
+			var _this = this.sessions;
+			if(Object.prototype.hasOwnProperty.call(_this.h,key)) {
+				delete(_this.h[key]);
+			}
+			this.saveSessions();
+		}
+		res.setHeader("set-cookie","synctube_twitch" + "=; Max-Age=0; Path=/; HttpOnly;" + (this.isSecure() ? " Secure;" : "") + " SameSite=Lax");
+		var referer = req.headers["referer"];
+		tools_HttpServerTools.redirect(res,referer != null ? referer : "/");
+	}
+	,exchangeCode: function(code) {
+		var _gthis = this;
+		return this.tokenRequest("grant_type=authorization_code" + ("&code=" + encodeURIComponent(code)) + ("&redirect_uri=" + encodeURIComponent(this.redirectUri()))).then(function(tokens) {
+			var accessToken = tokens.access_token;
+			var refreshToken = tokens.refresh_token;
+			return _gthis.fetchUser(accessToken).then(function(user) {
+				var session = { accessToken : accessToken, refreshToken : refreshToken, userId : user.id, login : user.login, displayName : user.displayName, color : ""};
+				return _gthis.fetchColor(accessToken,user.id).then(function(color) {
+					session.color = color;
+					return session;
+				});
+			});
+		});
+	}
+	,tokenRequest: function(bodyParams) {
+		return server_twitch_TwitchApi.fetchJson("https://id.twitch.tv/oauth2/token",{ method : "POST", headers : { "Content-Type" : "application/x-www-form-urlencoded"}, body : "client_id=" + server_twitch_TwitchApi.clientId + ("&client_secret=" + server_twitch_TwitchApi.clientSecret) + ("&" + bodyParams)});
+	}
+	,fetchUser: function(accessToken) {
+		return this.userApi(accessToken,"GET","users",null).then(function(result) {
+			if(result.status != 200) {
+				throw haxe_Exception.thrown("HTTP " + result.status + " for helix/users");
+			}
+			var user = result.data.data[0];
+			return { id : user.id, login : user.login, displayName : user.display_name};
+		});
+	}
+	,fetchColor: function(accessToken,userId) {
+		return this.userApi(accessToken,"GET","chat/color?user_id=" + userId,null).then(function(result) {
+			var tmp = result.data.data[0];
+			var tmp1 = (tmp != null ? tmp : { }).color;
+			if(tmp1 != null) {
+				return tmp1;
+			} else {
+				return "";
+			}
+		}).catch(function(_) {
+			return "";
+		});
+	}
+	,userApi: function(accessToken,method,path,body) {
+		var opts = { method : method, headers : { "Client-ID" : server_twitch_TwitchApi.clientId, "Authorization" : "Bearer " + accessToken, "Content-Type" : "application/json"}};
+		if(body != null) {
+			opts.body = JSON.stringify(body);
+		}
+		return fetch(("https://api.twitch.tv/helix/" + path), opts).then(r => r.json().catch(() => null).then(j => ({status: r.status, data: j})));
+	}
+	,refreshSession: function(sessionId) {
+		var _gthis = this;
+		var session = this.sessions.h[sessionId];
+		if(session == null) {
+			return Promise.resolve(false);
+		}
+		return this.tokenRequest("grant_type=refresh_token" + ("&refresh_token=" + encodeURIComponent(session.refreshToken))).then(function(tokens) {
+			session.accessToken = tokens.access_token;
+			if(tokens.refresh_token != null) {
+				session.refreshToken = tokens.refresh_token;
+			}
+			_gthis.saveSessions();
+			return true;
+		}).catch(function(err) {
+			haxe_Log.trace("Twitch token refresh failed for " + session.login + ": " + err,{ fileName : "src/server/twitch/TwitchAuth.hx", lineNumber : 249, className : "server.twitch.TwitchAuth", methodName : "refreshSession"});
+			return false;
+		});
+	}
+	,getSessionFromReq: function(req) {
+		var cookies = req.headers["cookie"];
+		if(cookies == null) {
+			return null;
+		}
+		var _g = 0;
+		var _g1 = cookies.split(";");
+		while(_g < _g1.length) {
+			var pair = StringTools.trim(_g1[_g++]);
+			if(!StringTools.startsWith(pair,"synctube_twitch" + "=")) {
+				continue;
+			}
+			var id = HxOverrides.substr(pair,"synctube_twitch".length + 1,null);
+			var tmp = this.sessions.h[id];
+			if(tmp == null) {
+				return null;
+			}
+			return { id : id, session : tmp};
+		}
+		return null;
+	}
+	,sendChatMessage: function(sessionId,broadcasterId,text,callback) {
+		var _gthis = this;
+		var session = this.sessions.h[sessionId];
+		if(session == null) {
+			callback(false,"twitchSessionExpiredError");
+			return;
+		}
+		var attempt = null;
+		attempt = function(isRetry) {
+			_gthis.userApi(session.accessToken,"POST","chat/messages",{ broadcaster_id : broadcasterId, sender_id : session.userId, message : text}).then(function(result) {
+				if(result.status == 401 && !isRetry) {
+					_gthis.refreshSession(sessionId).then(function(ok) {
+						if(ok) {
+							attempt(true);
+						} else {
+							callback(false,"twitchSessionExpiredError");
+						}
+					});
+					return;
+				}
+				if(result.status != 200) {
+					var tmp = result.data;
+					var tmp1 = tmp != null ? tmp.message : null;
+					callback(false,tmp1 != null ? tmp1 : "HTTP " + result.status);
+					return;
+				}
+				var tmp = result.data.data[0];
+				var entry = tmp != null ? tmp : { };
+				if(entry.is_sent == true) {
+					callback(true,"");
+				} else {
+					var tmp = entry.drop_reason;
+					var tmp1 = tmp != null ? tmp.message : null;
+					callback(false,tmp1 != null ? tmp1 : "message was dropped");
+				}
+			}).catch(function(err) {
+				callback(false,"" + err);
+			});
+		};
+		attempt(false);
+	}
+	,cleanupStates: function() {
+		var now = new Date().getTime();
+		var h = this.pendingStates.h;
+		var _g_keys = Object.keys(h);
+		var _g_length = _g_keys.length;
+		var _g_current = 0;
+		while(_g_current < _g_length) {
+			var key = _g_keys[_g_current++];
+			if(now - h[key].time > 600000) {
+				var _this = this.pendingStates;
+				if(Object.prototype.hasOwnProperty.call(_this.h,key)) {
+					delete(_this.h[key]);
+				}
+			}
+		}
+	}
+	,randomToken: function() {
+		return js_node_Crypto.randomBytes(24).toString("hex");
+	}
+	,__class__: server_twitch_TwitchAuth
 };
 var server_twitch_TwitchIrc = function(channel) {
 	this.reconnectDelay = 1000;
@@ -7951,7 +8402,7 @@ server_twitch_TwitchRoomChat.prototype = {
 		if(this.irc != null) {
 			return;
 		}
-		haxe_Log.trace("Connecting to Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 58, className : "server.twitch.TwitchRoomChat", methodName : "start"});
+		haxe_Log.trace("Connecting to Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 60, className : "server.twitch.TwitchRoomChat", methodName : "start"});
 		var client = new server_twitch_TwitchIrc(this.channel);
 		this.irc = client;
 		client.onRoomState = function(id) {
@@ -7976,7 +8427,7 @@ server_twitch_TwitchRoomChat.prototype = {
 		if(this.irc == null) {
 			return;
 		}
-		haxe_Log.trace("Disconnecting from Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 81, className : "server.twitch.TwitchRoomChat", methodName : "stop"});
+		haxe_Log.trace("Disconnecting from Twitch chat #" + this.channel,{ fileName : "src/server/twitch/TwitchRoomChat.hx", lineNumber : 83, className : "server.twitch.TwitchRoomChat", methodName : "stop"});
 		this.irc.destroy();
 		this.irc = null;
 		var tmp = this.refreshTimer;

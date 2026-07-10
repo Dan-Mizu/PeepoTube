@@ -84,6 +84,10 @@ class HttpServer {
 		} catch (e) {
 			new URL("/", "http://localhost");
 		}
+		if (url.pathname.startsWith("/auth/twitch/")) {
+			main.twitchAuth.handleRequest(req, res, url);
+			return;
+		}
 		if (req.method != "POST") {
 			final redirect = getRoomRedirect(url.pathname);
 			if (redirect != null) {

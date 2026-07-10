@@ -52,3 +52,19 @@
 	transform: translate(-50%, -50%);
 	pointer-events: none;
 }
+
+#twitch-login-btn {
+	display: none;
+	flex: 1;
+	padding: 6px 10px;
+	border: none;
+	border-radius: 4px;
+	background-color: #9146ff;
+	color: #fff;
+	font-weight: bold;
+	cursor: pointer;
+}
+
+#twitch-login-btn:hover {
+	background-color: #772ce8;
+}

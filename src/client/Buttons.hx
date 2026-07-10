@@ -457,13 +457,23 @@ class Buttons {
 		}
 		new InputWithHistory(chatline, 50, value -> {
 			if (main.handleCommands(value)) return true;
-			main.send({
-				type: Message,
-				message: {
-					clientName: "",
-					text: value
-				}
-			});
+			if (main.twitchChat != null) {
+				// twitch rooms post to the real channel chat
+				main.send({
+					type: SendTwitchMessage,
+					sendTwitchMessage: {
+						text: value
+					}
+				});
+			} else {
+				main.send({
+					type: Message,
+					message: {
+						clientName: "",
+						text: value
+					}
+				});
+			}
 			if (Utils.isTouch()) chatline.blur();
 			return true;
 		});
