@@ -112,6 +112,48 @@ class RoomManager {
 		rooms[room.slug] = room;
 	}
 
+	/** Creates and registers a user-made room, persisting its config to disk. **/
+	public function createDynamicRoom(entry:RoomConfigEntry):Room {
+		entry.permanent = false;
+		final room = new Room(main, entry);
+		rooms[entry.slug] = room;
+		saveDynamicRoomConfig(room);
+		return room;
+	}
+
+	/** Public (listed) rooms with viewer counts, for the landing page. **/
+	public function getPublicRooms():Array<{
+		slug:String,
+		name:String,
+		type:String,
+		?twitchChannel:String,
+		viewers:Int,
+		hasPassword:Bool
+	}> {
+		final list = [];
+		for (room in rooms) {
+			if (room.entry.isUnlisted == true) continue;
+			list.push({
+				slug: room.slug,
+				name: room.entry.name ?? room.slug,
+				type: room.entry.type,
+				twitchChannel: room.entry.twitchChannel,
+				viewers: room.clients.length,
+				hasPassword: room.entry.passwordHash != null,
+			});
+		}
+		list.sort((a, b) -> b.viewers - a.viewers);
+		return list;
+	}
+
+	public static function slugify(name:String):String {
+		var slug = name.toLowerCase().trim();
+		slug = ~/[^a-z0-9_-]+/g.replace(slug, "-");
+		slug = ~/-+/g.replace(slug, "-");
+		slug = ~/^-|-$/g.replace(slug, "");
+		return slug;
+	}
+
 	public function saveDynamicRoomConfig(room:Room):Void {
 		if (main.isNoState) return;
 		Utils.ensureDir(room.roomDir);

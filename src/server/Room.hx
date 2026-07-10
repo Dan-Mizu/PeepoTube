@@ -237,6 +237,41 @@ class Room {
 	}
 
 	public function onConnect(ws:WebSocket, req:IncomingMessage):Void {
+		if (entry.passwordHash == null) {
+			acceptClient(ws, req);
+			return;
+		}
+		// hold the connection until the room password matches
+		var authed = false;
+		final request:WsEvent = {
+			type: RoomPasswordRequest,
+			roomPasswordRequest: {
+				salt: config.salt
+			}
+		};
+		ws.send(Main.jsonStringify(request), null);
+		ws.on("message", (data:js.node.Buffer) -> {
+			if (authed) return;
+			final obj = wsEventParser.fromJson(data.toString());
+			if (wsEventParser.errors.length > 0) return;
+			if (obj.type != RoomPassword) return;
+			if (obj.roomPassword != null && obj.roomPassword.passHash == entry.passwordHash) {
+				authed = true;
+				acceptClient(ws, req);
+				return;
+			}
+			final retry:WsEvent = {
+				type: RoomPasswordRequest,
+				roomPasswordRequest: {
+					salt: config.salt,
+					isWrong: true
+				}
+			};
+			ws.send(Main.jsonStringify(retry), null);
+		});
+	}
+
+	function acceptClient(ws:WebSocket, req:IncomingMessage):Void {
 		final uuid = getUrlUuid(req.url) ?? randomUuid();
 		final oldClient = clients.find(client -> client.uuid == uuid);
 		if (oldClient != null) {
@@ -851,6 +886,9 @@ class Room {
 							serverMessage(client, 'Message not sent: $reason');
 						}
 					});
+			// room password handshake happens before the client joins
+			case RoomPasswordRequest:
+			case RoomPassword:
 		}
 	}
 

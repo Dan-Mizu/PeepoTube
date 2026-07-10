@@ -342,6 +342,13 @@ typedef WsEvent = {
 	?sendTwitchMessage:{
 		text:String
 	},
+	?roomPasswordRequest:{
+		salt:String,
+		?isWrong:Bool
+	},
+	?roomPassword:{
+		passHash:String
+	},
 }
 
 enum abstract WsEventType(String) {
@@ -383,4 +390,6 @@ enum abstract WsEventType(String) {
 	var TwitchDeleteMessage;
 	var TwitchClearUser;
 	var SendTwitchMessage;
+	var RoomPasswordRequest;
+	var RoomPassword;
 }

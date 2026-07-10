@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PokeTube</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #17181c;
+      color: #e6e6e6;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 42px;
+      letter-spacing: 1px;
+    }
+
+    .tagline {
+      color: #9a9aa5;
+      margin-bottom: 36px;
+    }
+
+    main {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    h2 {
+      font-size: 18px;
+      margin: 0 0 12px;
+      color: #b8b8c4;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .room-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .room-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 16px 18px;
+      background: #202127;
+      border: 1px solid #2c2d35;
+      border-radius: 10px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s, transform .15s;
+    }
+
+    .room-card:hover {
+      border-color: #9146ff;
+      transform: translateY(-1px);
+    }
+
+    .room-name {
+      font-size: 18px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .room-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #2c2d35;
+      color: #b8b8c4;
+    }
+
+    .room-tag.twitch {
+      background: #9146ff22;
+      color: #b98aff;
+    }
+
+    .room-viewers {
+      color: #9a9aa5;
+      font-size: 14px;
+      min-width: 70px;
+      text-align: right;
+    }
+
+    .empty {
+      color: #6f6f7a;
+      padding: 12px 0;
+    }
+
+    form {
+      background: #202127;
+      border: 1px solid #2c2d35;
+      border-radius: 10px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+      color: #b8b8c4;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      background: #17181c;
+      border: 1px solid #2c2d35;
+      border-radius: 6px;
+      color: #e6e6e6;
+      padding: 10px 12px;
+      font-size: 15px;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #9146ff;
+    }
+
+    .type-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .type-row button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #2c2d35;
+      background: #17181c;
+      color: #b8b8c4;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .type-row button.active {
+      border-color: #9146ff;
+      color: #fff;
+      background: #9146ff22;
+    }
+
+    .check-row {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button[type="submit"] {
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      background: #9146ff;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button[type="submit"]:hover {
+      background: #772ce8;
+    }
+
+    .error {
+      color: #ff6b6b;
+      font-size: 14px;
+      min-height: 18px;
+      margin: 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>PokeTube</h1>
+  <p class="tagline">Watch videos together, with Twitch chat along for the ride.</p>
+  <main>
+    <section>
+      <h2>Rooms</h2>
+      <div id="room-list" class="room-list">
+        <div class="empty">Loading rooms…</div>
+      </div>
+    </section>
+    <section>
+      <h2>Create a room</h2>
+      <form id="create-form">
+        <label>
+          Room name
+          <input id="room-name" type="text" maxlength="40" required placeholder="movie-night">
+        </label>
+        <div class="type-row">
+          <button type="button" id="type-private" class="active">Private room</button>
+          <button type="button" id="type-twitch">Twitch chat room</button>
+        </div>
+        <label id="twitch-channel-label" class="hidden">
+          Twitch channel
+          <input id="twitch-channel" type="text" maxlength="25" placeholder="pokelawls">
+        </label>
+        <label id="password-label">
+          Password (optional)
+          <input id="room-password" type="password" maxlength="50" placeholder="Leave empty for no password">
+        </label>
+        <label class="check-row">
+          <input id="room-unlisted" type="checkbox">
+          Unlisted (only people with the link can find it)
+        </label>
+        <p id="form-error" class="error"></p>
+        <button type="submit">Create room</button>
+      </form>
+    </section>
+  </main>
+  <script src="js/home.js"></script>
+</body>
+
+</html>

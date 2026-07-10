@@ -1,6 +1,7 @@
 package server;
 
 import Types.UploadResponse;
+import haxe.crypto.Sha256;
 import haxe.io.Path;
 import js.node.Buffer;
 import js.node.Fs.Fs;
@@ -94,9 +95,11 @@ class HttpServer {
 				res.redirect(redirect);
 				return;
 			}
-			// serve the player page for room urls
+			// serve the player page for room urls, the room list at /
 			if (isRoomPath(url.pathname)) {
-				url = new URL("/", "http://localhost");
+				url = new URL("/index.html", "http://localhost");
+			} else if (url.pathname == "/") {
+				url = new URL("/home.html", "http://localhost");
 			}
 		}
 		var filePath = getPath(dir, url);
@@ -117,7 +120,14 @@ class HttpServer {
 			switch url.pathname {
 				case "/setup":
 					finishSetup(req, res);
+				case "/api/rooms":
+					createRoom(req, res);
 			}
+			return;
+		}
+
+		if (url.pathname == "/api/rooms") {
+			res.status(200).json({rooms: main.rooms.getPublicRooms()});
 			return;
 		}
 
@@ -324,13 +334,84 @@ class HttpServer {
 	}
 
 	function getRoomRedirect(pathname:String):Null<String> {
-		if (pathname == "/") return '/${main.rooms.defaultRoom.slug}';
 		// strip trailing slash so relative asset paths keep resolving from "/"
 		if (pathname.length > 1 && pathname.endsWith("/")) {
 			final stripped = pathname.substr(0, pathname.length - 1);
 			if (isRoomPath(stripped)) return stripped;
 		}
 		return null;
+	}
+
+	final matchTwitchChannel = ~/^[a-zA-Z0-9_]{2,25}$/;
+	final roomCreationTimes:Map<String, Array<Float>> = [];
+
+	function createRoom(req:IncomingMessage, res:ServerResponse):Void {
+		final bodyChunks:Array<Buffer> = [];
+		req.on("data", chunk -> bodyChunks.push(chunk));
+		req.on("end", () -> {
+			inline function fail(error:String):Void {
+				res.status(400).json({error: error});
+			}
+			final body:Dynamic = try {
+				haxe.Json.parse(Buffer.concat(bodyChunks).toString());
+			} catch (e) {
+				fail("Invalid request body.");
+				return;
+			}
+			final name:Null<String> = body.name;
+			if (name == null || name.trim().length == 0 || name.length > 40) {
+				fail("Room name should be 1-40 characters.");
+				return;
+			}
+			final slug = RoomManager.slugify(name);
+			if (!RoomManager.isValidSlug(slug)) {
+				fail("Room name should form a valid url slug (3-32 letters, digits, - or _).");
+				return;
+			}
+			if (main.rooms.exists(slug)) {
+				fail("This room already exists.");
+				return;
+			}
+			final type:Null<String> = body.type;
+			if (type != "twitch" && type != "private") {
+				fail("Unknown room type.");
+				return;
+			}
+			final twitchChannel:Null<String> = body.twitchChannel;
+			if (type == "twitch"
+				&& (twitchChannel == null || !matchTwitchChannel.match(twitchChannel))) {
+				fail("Invalid twitch channel name.");
+				return;
+			}
+			final password:Null<String> = body.password;
+			if (password != null && password.length > Main.MAX_PASSWORD_LENGTH) {
+				fail("Password is too long.");
+				return;
+			}
+
+			// per-ip rate limit: 5 rooms per 10 minutes
+			final ip = main.clientIp(req);
+			final now = Date.now().getTime();
+			final times = (roomCreationTimes[ip] ?? []).filter(t -> now - t < 10 * 60 * 1000);
+			if (times.length >= 5) {
+				res.status(429).json({error: "Too many rooms created, try again later."});
+				return;
+			}
+			times.push(now);
+			roomCreationTimes[ip] = times;
+
+			final hasPassword = password != null && password.length > 0;
+			main.rooms.createDynamicRoom({
+				slug: slug,
+				type: type,
+				name: name.trim(),
+				twitchChannel: type == "twitch" ? twitchChannel.toLowerCase() : null,
+				isUnlisted: body.isUnlisted == true,
+				passwordHash: hasPassword ? Sha256.encode(password + main.config.salt) : null,
+			});
+			trace('Room $slug created ($type) by $ip');
+			res.status(200).json({slug: slug});
+		});
 	}
 
 	function isRoomPath(pathname:String):Bool {

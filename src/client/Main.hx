@@ -711,7 +711,35 @@ class Main {
 				twitchChat?.onClearUser(data.twitchClearUser.userName);
 
 			case SendTwitchMessage: // client-only
+			case RoomPasswordRequest:
+				onRoomPasswordRequest(
+					data.roomPasswordRequest.salt,
+					data.roomPasswordRequest.isWrong == true
+				);
+
+			case RoomPassword: // client-only
 		}
+	}
+
+	function onRoomPasswordRequest(salt:String, isWrong:Bool):Void {
+		final storageKey = 'roomPassword${Browser.location.pathname}';
+		final storage = Browser.getLocalStorage();
+		if (!isWrong) {
+			// silently retry the remembered password first
+			final stored = storage?.getItem(storageKey);
+			if (stored != null) {
+				send({type: RoomPassword, roomPassword: {passHash: stored}});
+				return;
+			}
+		}
+		final promptText = isWrong
+			? "Wrong password. Enter room password:"
+			: "This room is password-protected. Enter room password:";
+		final pass = Browser.window.prompt(promptText);
+		if (pass == null || pass.length == 0) return;
+		final hash = Sha256.encode(pass + salt);
+		storage?.setItem(storageKey, hash);
+		send({type: RoomPassword, roomPassword: {passHash: hash}});
 	}
 
 	public function onProgressEvent(data:WsEvent):Void {

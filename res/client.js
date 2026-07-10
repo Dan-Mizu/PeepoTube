@@ -1931,6 +1931,11 @@ client_Main.prototype = {
 			this.updateLastStateTime();
 			this.player.setTime(data.rewind.time + 0.5);
 			break;
+		case "RoomPassword":
+			break;
+		case "RoomPasswordRequest":
+			this.onRoomPasswordRequest(data.roomPasswordRequest.salt,data.roomPasswordRequest.isWrong == true);
+			break;
 		case "SendTwitchMessage":
 			break;
 		case "ServerMessage":
@@ -2029,6 +2034,26 @@ client_Main.prototype = {
 			}
 			break;
 		}
+	}
+	,onRoomPasswordRequest: function(salt,isWrong) {
+		var storageKey = "roomPassword" + $global.location.pathname;
+		var storage = js_Browser.getLocalStorage();
+		if(!isWrong) {
+			var stored = storage != null ? storage.getItem(storageKey) : null;
+			if(stored != null) {
+				this.send({ type : "RoomPassword", roomPassword : { passHash : stored}});
+				return;
+			}
+		}
+		var pass = window.prompt(isWrong ? "Wrong password. Enter room password:" : "This room is password-protected. Enter room password:");
+		if(pass == null || pass.length == 0) {
+			return;
+		}
+		var hash = haxe_crypto_Sha256.encode(pass + salt);
+		if(storage != null) {
+			storage.setItem(storageKey,hash);
+		}
+		this.send({ type : "RoomPassword", roomPassword : { passHash : hash}});
 	}
 	,onProgressEvent: function(data) {
 		var _gthis = this;
