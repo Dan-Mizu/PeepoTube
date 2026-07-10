@@ -24,7 +24,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 16px;
+      padding: 48px 16px;
     }
 
     h1 {
@@ -35,82 +35,26 @@
 
     .tagline {
       color: #9a9aa5;
-      margin-bottom: 36px;
+      margin-bottom: 40px;
     }
 
     main {
       width: 100%;
-      max-width: 720px;
+      max-width: 520px;
       display: flex;
       flex-direction: column;
       gap: 36px;
     }
 
     h2 {
-      font-size: 18px;
+      font-size: 16px;
       margin: 0 0 12px;
       color: #b8b8c4;
       text-transform: uppercase;
       letter-spacing: 2px;
     }
 
-    .room-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .room-card {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 16px 18px;
-      background: #202127;
-      border: 1px solid #2c2d35;
-      border-radius: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color .15s, transform .15s;
-    }
-
-    .room-card:hover {
-      border-color: #9146ff;
-      transform: translateY(-1px);
-    }
-
-    .room-name {
-      font-size: 18px;
-      font-weight: 600;
-      flex: 1;
-    }
-
-    .room-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: #2c2d35;
-      color: #b8b8c4;
-    }
-
-    .room-tag.twitch {
-      background: #9146ff22;
-      color: #b98aff;
-    }
-
-    .room-viewers {
-      color: #9a9aa5;
-      font-size: 14px;
-      min-width: 70px;
-      text-align: right;
-    }
-
-    .empty {
-      color: #6f6f7a;
-      padding: 12px 0;
-    }
-
-    form {
+    .card {
       background: #202127;
       border: 1px solid #2c2d35;
       border-radius: 10px;
@@ -143,47 +87,34 @@
       border-color: #9146ff;
     }
 
-    .type-row {
+    .channel-row {
       display: flex;
       gap: 10px;
     }
 
-    .type-row button {
+    .channel-row input {
       flex: 1;
-      padding: 10px;
-      border-radius: 6px;
-      border: 1px solid #2c2d35;
-      background: #17181c;
-      color: #b8b8c4;
-      font-size: 15px;
-      cursor: pointer;
     }
 
-    .type-row button.active {
-      border-color: #9146ff;
-      color: #fff;
-      background: #9146ff22;
-    }
-
-    .check-row {
-      flex-direction: row;
-      align-items: center;
-      gap: 8px;
-    }
-
-    button[type="submit"] {
-      padding: 12px;
+    button {
+      padding: 11px 18px;
       border: none;
       border-radius: 6px;
       background: #9146ff;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    button[type="submit"]:hover {
+    button:hover {
       background: #772ce8;
+    }
+
+    .hint {
+      color: #6f6f7a;
+      font-size: 13px;
+      margin: 0;
     }
 
     .error {
@@ -191,10 +122,6 @@
       font-size: 14px;
       min-height: 18px;
       margin: 0;
-    }
-
-    .hidden {
-      display: none;
     }
   </style>
 </head>
@@ -204,34 +131,27 @@
   <p class="tagline">Watch videos together, with Twitch chat along for the ride.</p>
   <main>
     <section>
-      <h2>Rooms</h2>
-      <div id="room-list" class="room-list">
-        <div class="empty">Loading rooms…</div>
+      <h2>Join a Twitch channel room</h2>
+      <div class="card">
+        <form id="channel-form" class="channel-row">
+          <input id="channel-name" type="text" maxlength="25" placeholder="Twitch channel, e.g. pokelawls">
+          <button type="submit">Go</button>
+        </form>
+        <p class="hint">Every Twitch channel has a room at /&lt;channel&gt; with its live chat mirrored.</p>
       </div>
     </section>
     <section>
-      <h2>Create a room</h2>
-      <form id="create-form">
+      <h2>Create a private room</h2>
+      <form id="create-form" class="card">
         <label>
           Room name
           <input id="room-name" type="text" maxlength="40" required placeholder="movie-night">
         </label>
-        <div class="type-row">
-          <button type="button" id="type-private" class="active">Private room</button>
-          <button type="button" id="type-twitch">Twitch chat room</button>
-        </div>
-        <label id="twitch-channel-label" class="hidden">
-          Twitch channel
-          <input id="twitch-channel" type="text" maxlength="25" placeholder="pokelawls">
-        </label>
-        <label id="password-label">
+        <label>
           Password (optional)
           <input id="room-password" type="password" maxlength="50" placeholder="Leave empty for no password">
         </label>
-        <label class="check-row">
-          <input id="room-unlisted" type="checkbox">
-          Unlisted (only people with the link can find it)
-        </label>
+        <p class="hint">Private rooms are unlisted — share the link with friends. Chat is the room's own.</p>
         <p id="form-error" class="error"></p>
         <button type="submit">Create room</button>
       </form>

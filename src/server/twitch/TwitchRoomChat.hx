@@ -13,7 +13,7 @@ import server.twitch.TwitchIrc.TwitchPrivMsg;
 	third-party emotes server-side, and broadcasts render-ready messages.
 **/
 class TwitchRoomChat {
-	static inline var HISTORY_SIZE = 100;
+	static inline var HISTORY_SIZE = 200;
 	static inline var DISCONNECT_DELAY = 60 * 1000;
 	static inline var CHANNEL_REFRESH_INTERVAL = 60 * 60 * 1000;
 
@@ -39,6 +39,13 @@ class TwitchRoomChat {
 
 	public function getHistory():Array<TwitchChatMessage> {
 		return history;
+	}
+
+	/** Seeds the history buffer, used when restoring persisted room state. **/
+	public function setHistory(messages:Array<TwitchChatMessage>):Void {
+		history.resize(0);
+		for (msg in messages) history.push(msg);
+		while (history.length > HISTORY_SIZE) history.shift();
 	}
 
 	public function onOccupancyChanged(count:Int):Void {

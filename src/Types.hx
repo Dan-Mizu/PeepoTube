@@ -145,7 +145,9 @@ typedef Filter = {
 typedef Message = {
 	text:String,
 	name:String,
-	time:String
+	time:String,
+	?avatar:String,
+	?color:String
 }
 
 typedef TwitchBadge = {
@@ -265,7 +267,9 @@ typedef WsEvent = {
 	},
 	?message:{
 		clientName:String,
-		text:String
+		text:String,
+		?avatar:String,
+		?color:String
 	},
 	?serverMessage:{
 		textId:String

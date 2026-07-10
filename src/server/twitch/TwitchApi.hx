@@ -64,6 +64,27 @@ class TwitchApi {
 		});
 	}
 
+	/** Resolves a Twitch login name to its user, `null` if it doesn't exist. **/
+	public static function getUserByLogin(login:String):Promise<Null<{
+		id:String,
+		login:String,
+		displayName:String
+	}>> {
+		if (!isConfigured) return Promise.resolve(null);
+		return helix('users?login=$login').then(data -> {
+			final user:Dynamic = (data.data : Array<Dynamic>)[0];
+			if (user == null) return null;
+			return {
+				id: (user.id : String),
+				login: (user.login : String),
+				displayName: (user.display_name : String),
+			};
+		}).catchError(err -> {
+			trace('Twitch user lookup failed for "$login": $err');
+			return null;
+		});
+	}
+
 	/** Global + channel chat badges as a `"setId/version" => badge` map. **/
 	public static function getBadges(roomId:String):Promise<Map<String, TwitchBadge>> {
 		final map = new Map<String, TwitchBadge>();

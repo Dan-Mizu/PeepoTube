@@ -17,7 +17,9 @@ enum ClientGroup {
 
 typedef ClientData = {
 	name:String,
-	group:Int
+	group:Int,
+	?avatar:String,
+	?color:String
 }
 
 class Client {
@@ -31,9 +33,12 @@ class Client {
 	public var twitchSessionId:Null<String>;
 	public var twitchUserId:Null<String>;
 	public var twitchDisplayName:Null<String>;
-	public var twitchColor:Null<String>;
 	public var lastTwitchMessageTime = 0.0;
 	#end
+	/** Twitch profile image url **/
+	public var avatar:Null<String>;
+	/** Twitch chat name color **/
+	public var color:Null<String>;
 	public var name:String;
 	public var group:EnumFlags<ClientGroup>;
 	public var isBanned(get, set):Bool;
@@ -104,13 +109,19 @@ class Client {
 	}
 
 	public function getData():ClientData {
-		return {
+		final data:ClientData = {
 			name: name,
 			group: group.toInt()
 		}
+		if (avatar != null) data.avatar = avatar;
+		if (color != null && color.length > 0) data.color = color;
+		return data;
 	}
 
 	public static function fromData(data:ClientData):Client {
-		return new Client(data.name, data.group);
+		final client = new Client(data.name, data.group);
+		client.avatar = data.avatar;
+		client.color = data.color;
+		return client;
 	}
 }

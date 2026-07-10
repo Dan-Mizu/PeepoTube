@@ -162,7 +162,8 @@ class Room {
 				paused: videoTimer.isPaused()
 			},
 			flashbacks: flashbacks,
-			cachedFiles: isDefault ? cache.getCachedFiles() : []
+			cachedFiles: isDefault ? cache.getCachedFiles() : [],
+			twitchHistory: twitchChat?.getHistory()
 		}
 	}
 
@@ -185,6 +186,8 @@ class Room {
 		for (flashback in state.flashbacks) flashbacks.push(flashback);
 
 		if (isDefault) cache.setCachedFiles(state.cachedFiles);
+
+		if (state.twitchHistory != null) twitchChat?.setHistory(state.twitchHistory);
 
 		videoTimer.start();
 		videoTimer.setTime(state.timer.time);
@@ -323,7 +326,8 @@ class Room {
 		client.twitchSessionId = found.id;
 		client.twitchUserId = session.userId;
 		client.twitchDisplayName = session.displayName;
-		client.twitchColor = session.color;
+		client.color = session.color;
+		client.avatar = session.avatar;
 		var name = session.displayName;
 		if (isBadClientName(name.toLowerCase())) name = session.login;
 		var unique = name;
@@ -387,7 +391,7 @@ class Room {
 						twitchHistory: twitchChat?.getHistory(),
 						twitchUser: client.twitchDisplayName == null ? null : {
 							displayName: client.twitchDisplayName,
-							color: client.twitchColor ?? "",
+							color: client.color ?? "",
 						},
 					}
 				});
@@ -531,10 +535,18 @@ class Room {
 				}
 				data.message.text = text;
 				data.message.clientName = client.name;
+				data.message.avatar = client.avatar;
+				data.message.color = client.color;
 				final date = Date.now();
 				final utcTime = date.getTime() + date.getTimezoneOffset() * 60 * 1000;
 				final time = Date.fromTime(utcTime).toString();
-				messages.push({text: text, name: client.name, time: time});
+				messages.push({
+					text: text,
+					name: client.name,
+					time: time,
+					avatar: client.avatar,
+					color: client.color
+				});
 				if (messages.length > config.serverChatHistory) messages.shift();
 				broadcast(data);
 

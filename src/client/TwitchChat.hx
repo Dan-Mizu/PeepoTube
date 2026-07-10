@@ -37,20 +37,12 @@ class TwitchChat {
 		final smilesBtn = document.getElementById("smilesbtn");
 		if (smilesBtn != null) smilesBtn.style.display = "none";
 		final chatline:InputElement = cast document.getElementById("chatline");
-		final loginBtn = document.getElementById("twitch-login-btn");
 		if (twitchUser != null) {
 			chatline.disabled = false;
 			chatline.placeholder = 'Chat as ${twitchUser.displayName}';
-			if (loginBtn != null) loginBtn.style.display = "none";
 		} else {
 			chatline.disabled = true;
-			chatline.placeholder = "Log in with Twitch to chat";
-			if (loginBtn != null) {
-				loginBtn.style.display = "block";
-				loginBtn.onclick = e -> {
-					js.Browser.location.href = '/auth/twitch/login?room=${roomInfo.slug}';
-				}
-			}
+			chatline.placeholder = "Sign in with Twitch to chat";
 		}
 	}
 

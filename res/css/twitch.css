@@ -54,17 +54,37 @@
 }
 
 #twitch-login-btn {
-	display: none;
-	flex: 1;
-	padding: 6px 10px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 10px;
 	border: none;
 	border-radius: 4px;
 	background-color: #9146ff;
 	color: #fff;
 	font-weight: bold;
+	font-size: 15px;
 	cursor: pointer;
 }
 
 #twitch-login-btn:hover {
 	background-color: #772ce8;
+}
+
+.chat-avatar {
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	vertical-align: middle;
+	margin-right: 6px;
+}
+
+.userlist-avatar {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	vertical-align: middle;
+	margin-right: 5px;
 }

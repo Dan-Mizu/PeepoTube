@@ -5,7 +5,7 @@
 	"joined": "вошел",
 	"online": "онлайн",
 	"nothingPlaying": "Ничего не играет",
-	"hintListStart": "Добро пожаловать на SyncTube! Здесь вы можете:",
+	"hintListStart": "Добро пожаловать на PeepoTube! Здесь вы можете:",
 	"hintListAddVideo": "$addVideos для совместного просмотра",
 	"hintListRequestLeader": "$requestLeader для всеобщей паузы и перемотки видео",
 	"hintListRequestLeaderMouse": "(кстати, правая кнопка мыши сразу сделает паузу)",
@@ -115,5 +115,5 @@
 	"areYouSure": "Вы уверены?",
 	"dataWillBeLost": "Данные будут потеряны.",
 
-	"setupTitle": "Добро пожаловать в SyncTube!"
+	"setupTitle": "Добро пожаловать в PeepoTube!"
 }

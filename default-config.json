@@ -1,9 +1,9 @@
 {
 	"port": 4200,
 	"channelName": "PeepoTube",
-	"maxLoginLength": 20,
+	"maxLoginLength": 40,
 	"maxMessageLength": 500,
-	"serverChatHistory": 50,
+	"serverChatHistory": 200,
 	"totalVideoLimit": 0,
 	"userVideoLimit": 0,
 	"requestLeaderOnPause": false,
@@ -19,8 +19,8 @@
 	"cacheStorageLimitGiB": 3.0,
 	"permissions": {
 		"banned": [],
-		"guest": ["writeChat", "addVideo", "removeVideo", "changeOrder", "toggleItemType", "requestLeader", "rewind"],
-		"user": ["guest"],
+		"guest": [],
+		"user": ["writeChat", "addVideo", "removeVideo", "changeOrder", "toggleItemType", "requestLeader", "rewind"],
 		"leader": ["user"],
 		"admin": ["user", "clearChat", "setLeader", "lockPlaylist", "banClient"]
 	},

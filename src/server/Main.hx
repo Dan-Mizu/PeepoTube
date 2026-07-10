@@ -21,7 +21,9 @@ import sys.FileSystem;
 import sys.io.File;
 
 private typedef MainOptions = {
-	loadState:Bool
+	loadState:Bool,
+	/** Field-by-field config override, used by tests **/
+	?customConfig:Dynamic,
 }
 
 class Main {
@@ -69,8 +71,11 @@ class Main {
 		});
 	}
 
+	final customConfigOverride:Null<Dynamic>;
+
 	function new(opts:MainOptions) {
 		isNoState = !opts.loadState;
+		customConfigOverride = opts.customConfig;
 		final args = Utils.parseArgs(Sys.args(), false);
 		verbose = args.exists("verbose");
 		userDir = '$rootDir/user';
@@ -284,6 +289,11 @@ class Main {
 
 	function getUserConfig():ServerConfig {
 		final config:ServerConfig = Json.parse(File.getContent('$rootDir/default-config.json'));
+		if (customConfigOverride != null) {
+			for (field in Reflect.fields(customConfigOverride)) {
+				Reflect.setField(config, field, Reflect.field(customConfigOverride, field));
+			}
+		}
 		if (isNoState) return config;
 		final customPath = '$userDir/config.json';
 		if (!FileSystem.exists(customPath)) return config;
@@ -392,15 +402,28 @@ class Main {
 	}
 
 	function onConnect(ws:WebSocket, req:IncomingMessage):Void {
-		final room = resolveRoomFromUrl(req.url);
-		if (room == null) {
-			(ws : Dynamic).close(1008, "Unknown room");
+		final slug = getUrlSlug(req.url);
+		if (slug == null) {
+			rooms.defaultRoom.onConnect(ws, req);
 			return;
 		}
-		room.onConnect(ws, req);
+		final room = rooms.resolve(slug);
+		if (room != null) {
+			room.onConnect(ws, req);
+			return;
+		}
+		// unknown slug: it might be a twitch channel name
+		rooms.resolveTwitchChannelRoom(slug, room -> {
+			if (room == null) {
+				(ws : Dynamic).close(1008, "Unknown room");
+				return;
+			}
+			room.onConnect(ws, req);
+		});
 	}
 
-	function resolveRoomFromUrl(link:String):Null<Room> {
+	/** Room slug from a request url, `null` for the root path. **/
+	function getUrlSlug(link:String):Null<String> {
 		var pathname = try {
 			if (link.startsWith("/")) link = 'http://127.0.0.1$link';
 			new URL(link).pathname;
@@ -410,9 +433,8 @@ class Main {
 		if (pathname.length > 1 && pathname.endsWith("/")) {
 			pathname = pathname.substr(0, pathname.length - 1);
 		}
-		if (pathname == "/") return rooms.defaultRoom;
-		final slug = pathname.substr(1).toLowerCase();
-		return rooms.resolve(slug);
+		if (pathname == "/") return null;
+		return pathname.substr(1).toLowerCase();
 	}
 
 	public function serverMessage(client:Client, textId:String):Void {

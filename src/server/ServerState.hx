@@ -2,6 +2,7 @@ package server;
 
 import Types.FlashbackItem;
 import Types.Message;
+import Types.TwitchChatMessage;
 import Types.VideoItem;
 
 typedef ServerState = {
@@ -14,4 +15,5 @@ typedef ServerState = {
 	},
 	?flashbacks:Array<FlashbackItem>,
 	?cachedFiles:Array<String>,
+	?twitchHistory:Array<TwitchChatMessage>,
 }

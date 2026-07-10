@@ -277,8 +277,13 @@ class Buttons {
 		final exitBtn = getEl("#exitBtn");
 		exitBtn.onclick = e -> {
 			showOptions.onclick();
-			if (main.isUser()) main.send({type: Logout});
-			else getEl("#guestname").focus();
+			if (main.twitchUser != null) {
+				// sign out of twitch, then reload into anonymous spectator mode
+				js.Syntax.code("fetch('/auth/twitch/logout', {method: 'POST'}).then(() => location.reload())");
+			} else {
+				final slug = js.Browser.location.pathname.substr(1);
+				js.Browser.location.href = '/auth/twitch/login?room=$slug';
+			}
 		}
 
 		final swapLayoutBtn = getEl("#swapLayoutBtn");

@@ -3,6 +3,7 @@ package server;
 import Types.RoomConfigEntry;
 import haxe.Json;
 import haxe.Timer;
+import server.twitch.TwitchApi;
 import sys.FileSystem;
 import sys.io.File;
 
@@ -121,29 +122,57 @@ class RoomManager {
 		return room;
 	}
 
-	/** Public (listed) rooms with viewer counts, for the landing page. **/
-	public function getPublicRooms():Array<{
-		slug:String,
-		name:String,
-		type:String,
-		?twitchChannel:String,
-		viewers:Int,
-		hasPassword:Bool
-	}> {
-		final list = [];
-		for (room in rooms) {
-			if (room.entry.isUnlisted == true) continue;
-			list.push({
-				slug: room.slug,
-				name: room.entry.name ?? room.slug,
-				type: room.entry.type,
-				twitchChannel: room.entry.twitchChannel,
-				viewers: room.clients.length,
-				hasPassword: room.entry.passwordHash != null,
-			});
+	static inline var FAILED_LOOKUP_TTL = 60 * 1000;
+
+	final pendingTwitchLookups:Map<String, Array<(room:Null<Room>) -> Void>> = [];
+	final failedTwitchLookups:Map<String, Float> = [];
+
+	/**
+		Resolves `slug` as a room, auto-creating a twitch room when the slug
+		matches an existing Twitch channel (`/<channel>` urls just work).
+	**/
+	public function resolveTwitchChannelRoom(slug:String, callback:(room:Null<Room>) -> Void):Void {
+		final existing = resolve(slug);
+		if (existing != null) {
+			callback(existing);
+			return;
 		}
-		list.sort((a, b) -> b.viewers - a.viewers);
-		return list;
+		if (!isValidSlug(slug) || !TwitchApi.isConfigured || main.isNoState) {
+			callback(null);
+			return;
+		}
+		final failedAt = failedTwitchLookups[slug];
+		if (failedAt != null && Date.now().getTime() - failedAt < FAILED_LOOKUP_TTL) {
+			callback(null);
+			return;
+		}
+		// dedupe concurrent lookups for the same slug
+		final pending = pendingTwitchLookups[slug];
+		if (pending != null) {
+			pending.push(callback);
+			return;
+		}
+		pendingTwitchLookups[slug] = [callback];
+		TwitchApi.getUserByLogin(slug).then(user -> {
+			final callbacks = pendingTwitchLookups[slug] ?? [];
+			pendingTwitchLookups.remove(slug);
+			if (user == null) {
+				failedTwitchLookups[slug] = Date.now().getTime();
+				for (cb in callbacks) cb(null);
+				return;
+			}
+			final room = rooms[slug] ?? {
+				trace('Auto-creating twitch room for #${user.login}');
+				createDynamicRoom({
+					slug: slug,
+					type: "twitch",
+					name: user.displayName,
+					twitchChannel: user.login,
+					isUnlisted: true,
+				});
+			}
+			for (cb in callbacks) cb(room);
+		});
 	}
 
 	public static function slugify(name:String):String {

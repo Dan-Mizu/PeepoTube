@@ -75,7 +75,19 @@ class TestServer extends Test {
 
 	@:timeout(2000)
 	function testDoubleSkip(async:Async) {
-		final server = new Main({loadState: false});
+		// the suite drives anonymous clients, so restore upstream guest rights
+		final server = new Main({loadState: false, customConfig: {
+			permissions: {
+				banned: [],
+				guest: [
+					"writeChat", "addVideo", "removeVideo", "changeOrder",
+					"toggleItemType", "requestLeader", "rewind"
+				],
+				user: ["guest"],
+				leader: ["user"],
+				admin: ["user", "clearChat", "setLeader", "lockPlaylist", "banClient"]
+			}
+		}});
 		server.onServerInited = () -> {
 			final client = new FakeClient(server.localIp, server.port);
 			var client2:FakeClient = null;

@@ -26,7 +26,10 @@ var Client = function(name,group) {
 };
 Client.__name__ = true;
 Client.fromData = function(data) {
-	return new Client(data.name,data.group);
+	var client = new Client(data.name,data.group);
+	client.avatar = data.avatar;
+	client.color = data.color;
+	return client;
 };
 Client.prototype = {
 	hasPermission: function(permission,permissions) {
@@ -580,12 +583,15 @@ client_Buttons.init = function(main) {
 		if(item.checked == null) {
 			continue;
 		}
+		var checkbox;
 		var id = "#" + item.id;
 		var tmp = window.document.querySelector(id);
-		if(tmp == null) {
+		if(tmp != null) {
+			checkbox = tmp;
+		} else {
 			continue;
 		}
-		tmp.checked = item.checked;
+		checkbox.checked = item.checked;
 	}
 	var passIcon = window.document.querySelector("#guestpass_icon");
 	passIcon.onclick = function(e) {
@@ -646,13 +652,13 @@ client_Buttons.init = function(main) {
 		main.hideScrollToChatEndBtn();
 	};
 	window.document.querySelector("#clearchatbtn").onclick = function(e) {
-		if((main.personal.group & 8) != 0) {
+		if((main.personal.group & 1 << ClientGroup.Admin._hx_index) != 0) {
 			main.send({ type : "ClearChat"});
 		}
 	};
 	var userList = window.document.querySelector("#userlist");
 	userList.onclick = function(e) {
-		if((main.personal.group & 8) == 0) {
+		if((main.personal.group & 1 << ClientGroup.Admin._hx_index) == 0) {
 			return;
 		}
 		var el = e.target;
@@ -833,10 +839,11 @@ client_Buttons.init = function(main) {
 	};
 	window.document.querySelector("#exitBtn").onclick = function(e) {
 		showOptions.onclick();
-		if((main.personal.group & 2) != 0) {
-			main.send({ type : "Logout"});
+		if(main.twitchUser != null) {
+			return fetch('/auth/twitch/logout', {method: 'POST'}).then(() => location.reload());
 		} else {
-			window.document.querySelector("#guestname").focus();
+			var slug = HxOverrides.substr($global.location.pathname,1,null);
+			return $global.location.href = "/auth/twitch/login?room=" + slug;
 		}
 	};
 	window.document.querySelector("#swapLayoutBtn").onclick = function(e) {
@@ -1515,7 +1522,11 @@ client_Main.prototype = {
 			_gthis.gotInitialConnection = true;
 			return _gthis.isConnected = true;
 		};
-		this.ws.onclose = function() {
+		this.ws.onclose = function(e) {
+			if(e.code == 1008) {
+				_gthis.disabledReconnection = true;
+				_gthis.serverMessage("Room not found: no such twitch channel exists. " + "Check the url, or create a room from the main page.");
+			}
 			_gthis.isConnected = false;
 			var notificationDelay = _gthis.gotInitialConnection ? 5000 : 0;
 			if(_gthis.disabledReconnection) {
@@ -1539,6 +1550,10 @@ client_Main.prototype = {
 	,initListeners: function() {
 		var _gthis = this;
 		client_Buttons.init(this);
+		window.document.querySelector("#twitch-login-btn").onclick = function(e) {
+			var slug = HxOverrides.substr($global.location.pathname,1,null);
+			return $global.location.href = "/auth/twitch/login?room=" + slug;
+		};
 		var leaderBtn = window.document.querySelector("#leader_btn");
 		leaderBtn.onclick = $bind(this,this.toggleLeader);
 		leaderBtn.oncontextmenu = function(e) {
@@ -1768,7 +1783,7 @@ client_Main.prototype = {
 		var data = JSON.parse(e.data);
 		if(this.config != null && this.config.isVerbose) {
 			var t = data.type;
-			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 491, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
+			haxe_Log.trace("Event: " + data.type,{ fileName : "src/client/Main.hx", lineNumber : 504, className : "client.Main", methodName : "onMessage", customParams : [Reflect.field(data,t.charAt(0).toLowerCase() + HxOverrides.substr(t,1,null))]});
 		}
 		client_JsApi.fireEvents(data);
 		switch(data.type) {
@@ -1881,7 +1896,7 @@ client_Main.prototype = {
 			client_Settings.write(this.settings);
 			break;
 		case "Message":
-			this.addMessage(data.message.clientName,data.message.text);
+			this.addMessage(data.message.clientName,data.message.text,null,data.message.avatar,data.message.color);
 			break;
 		case "PasswordRequest":
 			this.showGuestPasswordPanel();
@@ -2099,23 +2114,13 @@ client_Main.prototype = {
 		this.globalIp = connected.globalIp;
 		this.playersCacheSupport = connected.playersCacheSupport;
 		this.setConfig(connected.config);
-		if(connected.isUnknownClient) {
-			this.updateClients(connected.clients);
-			this.personal = ClientTools.getByName(this.clients,connected.clientName,this.personal);
+		this.updateClients(connected.clients);
+		this.personal = ClientTools.getByName(this.clients,connected.clientName,this.personal);
+		this.twitchUser = connected.twitchUser;
+		if(this.twitchUser != null) {
+			this.hideGuestLoginPanel();
+		} else {
 			this.showGuestLoginPanel();
-		} else {
-			this.onLogin(connected.clients,connected.clientName);
-		}
-		var guestName = window.document.querySelector("#guestname");
-		var name = this.settings.name;
-		if(name.length == 0) {
-			name = guestName.value;
-		}
-		var hash = this.settings.hash;
-		if(hash.length > 0) {
-			this.loginRequest(name,hash);
-		} else {
-			this.guestLogin(name);
 		}
 		this.setLeaderButton((this.personal.group & 4) != 0);
 		this.setPlaylistLock(connected.isPlaylistOpen);
@@ -2135,7 +2140,7 @@ client_Main.prototype = {
 			while(_g < _g1.length) {
 				var message = _g1[_g];
 				++_g;
-				this.addMessage(message.name,message.text,message.time);
+				this.addMessage(message.name,message.text,message.time,message.avatar,message.color);
 			}
 		}
 		this.player.setItems(connected.videoList,connected.itemPos);
@@ -2412,11 +2417,14 @@ client_Main.prototype = {
 			if((client.group & 4) != 0) {
 				list_b += Std.string("<ion-icon name=\"" + (this.lastState.paused ? "pause" : "play") + "\"></ion-icon>");
 			}
+			if(client.avatar != null) {
+				list_b += Std.string("<img class=\"userlist-avatar\" src=\"" + client.avatar + "\">");
+			}
 			var klass = (client.group & 1) != 0 ? "userlist_banned" : "";
 			if((client.group & 8) != 0) {
 				klass += " userlist_owner";
 			}
-			list_b += Std.string("<span class=\"" + klass + "\">" + client.name + "</span></div>");
+			list_b += Std.string("<span class=\"" + klass + "\"" + (client.color != null ? " style=\"color:" + client.color + "\"" : "") + ">" + client.name + "</span></div>");
 		}
 		window.document.querySelector("#userlist").innerHTML = list_b;
 	}
@@ -2430,7 +2438,7 @@ client_Main.prototype = {
 		var date = HxOverrides.strDate(utcDate);
 		return HxOverrides.dateStr(new Date(date.getTime() - date.getTimezoneOffset() * 60 * 1000));
 	}
-	,addMessage: function(name,text,date) {
+	,addMessage: function(name,text,date,avatar,color) {
 		var userDiv = window.document.createElement("div");
 		userDiv.className = "chat-msg-" + name;
 		var headDiv = window.document.createElement("div");
@@ -2445,9 +2453,18 @@ client_Main.prototype = {
 		var time = date.split(" ")[1];
 		tstamp.textContent = time != null ? time : date;
 		tstamp.title = date;
+		if(avatar != null && avatar.length > 0) {
+			var avatarImg = window.document.createElement("img");
+			avatarImg.className = "chat-avatar";
+			avatarImg.src = avatar;
+			headDiv.appendChild(avatarImg);
+		}
 		var nameDiv = window.document.createElement("strong");
 		nameDiv.className = "username";
 		nameDiv.textContent = name;
+		if(color != null && color.length > 0) {
+			nameDiv.style.color = color;
+		}
 		var textDiv = window.document.createElement("div");
 		textDiv.className = "text";
 		text = StringTools.htmlEscape(text);
@@ -3723,28 +3740,17 @@ var client_TwitchChat = function(main,roomInfo,twitchUser) {
 client_TwitchChat.__name__ = true;
 client_TwitchChat.prototype = {
 	initUi: function() {
-		var _gthis = this;
 		var smilesBtn = window.document.getElementById("smilesbtn");
 		if(smilesBtn != null) {
 			smilesBtn.style.display = "none";
 		}
 		var chatline = window.document.getElementById("chatline");
-		var loginBtn = window.document.getElementById("twitch-login-btn");
 		if(this.twitchUser != null) {
 			chatline.disabled = false;
 			chatline.placeholder = "Chat as " + this.twitchUser.displayName;
-			if(loginBtn != null) {
-				loginBtn.style.display = "none";
-			}
 		} else {
 			chatline.disabled = true;
-			chatline.placeholder = "Log in with Twitch to chat";
-			if(loginBtn != null) {
-				loginBtn.style.display = "block";
-				loginBtn.onclick = function(e) {
-					return $global.location.href = "/auth/twitch/login?room=" + _gthis.roomInfo.slug;
-				};
-			}
+			chatline.placeholder = "Sign in with Twitch to chat";
 		}
 	}
 	,renderHistory: function(messages) {

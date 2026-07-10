@@ -18,6 +18,7 @@ typedef TwitchSession = {
 	var login:String;
 	var displayName:String;
 	var color:String;
+	var ?avatar:String;
 }
 
 private typedef SessionStore = {
@@ -179,6 +180,7 @@ class TwitchAuth {
 					login: user.login,
 					displayName: user.displayName,
 					color: "",
+					avatar: user.avatar,
 				};
 				return fetchColor(accessToken, user.id).then(color -> {
 					session.color = color;
@@ -199,7 +201,7 @@ class TwitchAuth {
 		});
 	}
 
-	function fetchUser(accessToken:String):Promise<{id:String, login:String, displayName:String}> {
+	function fetchUser(accessToken:String):Promise<{id:String, login:String, displayName:String, avatar:String}> {
 		return userApi(accessToken, "GET", "users", null).then(result -> {
 			if (result.status != 200) throw 'HTTP ${result.status} for helix/users';
 			final user:Dynamic = (result.data.data : Array<Dynamic>)[0];
@@ -207,6 +209,7 @@ class TwitchAuth {
 				id: (user.id : String),
 				login: (user.login : String),
 				displayName: (user.display_name : String),
+				avatar: (user.profile_image_url : String) ?? "",
 			};
 		});
 	}

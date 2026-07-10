@@ -57,6 +57,8 @@ class Main {
 	var personal = new Client("Unknown", 0);
 	/** Twitch chat renderer, only set in twitch rooms **/
 	public var twitchChat(default, null):Null<TwitchChat>;
+	/** Twitch identity of this client, `null` until signed in **/
+	public var twitchUser(default, null):Null<{displayName:String, color:String}>;
 	var isConnected = false;
 	var gotInitialConnection = false;
 	var disabledReconnection = false;
@@ -191,7 +193,13 @@ class Main {
 			isConnected = true;
 		}
 		// if initial connection refused, or server/client is offline
-		ws.onclose = () -> {
+		ws.onclose = e -> {
+			// policy close: unknown room / no such twitch channel
+			if (e.code == 1008) {
+				disabledReconnection = true;
+				serverMessage("Room not found: no such twitch channel exists. " +
+					"Check the url, or create a room from the main page.");
+			}
 			isConnected = false;
 			var notificationDelay = gotInitialConnection ? 5000 : 0;
 			if (disabledReconnection) notificationDelay = 0;
@@ -212,6 +220,11 @@ class Main {
 
 	function initListeners():Void {
 		Buttons.init(this);
+
+		getEl("#twitch-login-btn").onclick = e -> {
+			final slug = Browser.location.pathname.substr(1);
+			Browser.location.href = '/auth/twitch/login?room=$slug';
+		}
 
 		final leaderBtn = getEl("#leader_btn");
 		leaderBtn.onclick = toggleLeader;
@@ -530,7 +543,8 @@ class Main {
 				disabledReconnection = true;
 				ws.close();
 			case Message:
-				addMessage(data.message.clientName, data.message.text);
+				addMessage(data.message.clientName, data.message.text, null,
+					data.message.avatar, data.message.color);
 
 			case ServerMessage:
 				final id = data.serverMessage.textId;
@@ -783,19 +797,12 @@ class Main {
 		globalIp = connected.globalIp;
 		playersCacheSupport = connected.playersCacheSupport;
 		setConfig(connected.config);
-		if (connected.isUnknownClient) {
-			updateClients(connected.clients);
-			personal = clients.getByName(connected.clientName, personal);
-			showGuestLoginPanel();
-		} else {
-			onLogin(connected.clients, connected.clientName);
-		}
-		final guestName:InputElement = getEl("#guestname");
-		var name = settings.name;
-		if (name.length == 0) name = guestName.value;
-		final hash = settings.hash;
-		if (hash.length > 0) loginRequest(name, hash);
-		else guestLogin(name);
+		updateClients(connected.clients);
+		personal = clients.getByName(connected.clientName, personal);
+		// twitch is the only identity: show sign-in until authenticated
+		twitchUser = connected.twitchUser;
+		if (twitchUser != null) hideGuestLoginPanel();
+		else showGuestLoginPanel();
 
 		setLeaderButton(isLeader());
 		setPlaylistLock(connected.isPlaylistOpen);
@@ -809,7 +816,8 @@ class Main {
 		} else {
 			twitchChat = null;
 			for (message in connected.history) {
-				addMessage(message.name, message.text, message.time);
+				addMessage(message.name, message.text, message.time,
+					message.avatar, message.color);
 			}
 		}
 		player.setItems(connected.videoList, connected.itemPos);
@@ -1090,9 +1098,13 @@ class Main {
 			list.add('<div class="userlist_item">');
 			final iconName = lastState.paused ? "pause" : "play";
 			if (client.isLeader) list.add('<ion-icon name="$iconName"></ion-icon>');
+			if (client.avatar != null) {
+				list.add('<img class="userlist-avatar" src="${client.avatar}">');
+			}
 			var klass = client.isBanned ? "userlist_banned" : "";
 			if (client.isAdmin) klass += " userlist_owner";
-			list.add('<span class="$klass">${client.name}</span></div>');
+			final style = client.color != null ? ' style="color:${client.color}"' : "";
+			list.add('<span class="$klass"$style>${client.name}</span></div>');
 		}
 		final userlist = getEl("#userlist");
 		userlist.innerHTML = list.toString();
@@ -1112,7 +1124,8 @@ class Main {
 		return Date.fromTime(localTime).toString();
 	}
 
-	function addMessage(name:String, text:String, ?date:String):Void {
+	function addMessage(name:String, text:String, ?date:String, ?avatar:String,
+			?color:String):Void {
 		final userDiv = document.createDivElement();
 		userDiv.className = 'chat-msg-$name';
 
@@ -1127,9 +1140,17 @@ class Main {
 		tstamp.textContent = time ?? date;
 		tstamp.title = date;
 
+		if (avatar != null && avatar.length > 0) {
+			final avatarImg = document.createImageElement();
+			avatarImg.className = "chat-avatar";
+			avatarImg.src = avatar;
+			headDiv.appendChild(avatarImg);
+		}
+
 		final nameDiv = document.createElement("strong");
 		nameDiv.className = "username";
 		nameDiv.textContent = name;
+		if (color != null && color.length > 0) nameDiv.style.color = color;
 
 		final textDiv = document.createDivElement();
 		textDiv.className = "text";

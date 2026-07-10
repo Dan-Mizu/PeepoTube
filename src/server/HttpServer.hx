@@ -126,10 +126,6 @@ class HttpServer {
 			return;
 		}
 
-		if (url.pathname == "/api/rooms") {
-			res.status(200).json({rooms: main.rooms.getPublicRooms()});
-			return;
-		}
 
 		if (allowLocalRequests && req.socket.remoteAddress == req.socket.localAddress
 			|| allowedLocalFiles[url.pathname]) {
@@ -342,7 +338,6 @@ class HttpServer {
 		return null;
 	}
 
-	final matchTwitchChannel = ~/^[a-zA-Z0-9_]{2,25}$/;
 	final roomCreationTimes:Map<String, Array<Float>> = [];
 
 	function createRoom(req:IncomingMessage, res:ServerResponse):Void {
@@ -372,17 +367,6 @@ class HttpServer {
 				fail("This room already exists.");
 				return;
 			}
-			final type:Null<String> = body.type;
-			if (type != "twitch" && type != "private") {
-				fail("Unknown room type.");
-				return;
-			}
-			final twitchChannel:Null<String> = body.twitchChannel;
-			if (type == "twitch"
-				&& (twitchChannel == null || !matchTwitchChannel.match(twitchChannel))) {
-				fail("Invalid twitch channel name.");
-				return;
-			}
 			final password:Null<String> = body.password;
 			if (password != null && password.length > Main.MAX_PASSWORD_LENGTH) {
 				fail("Password is too long.");
@@ -403,13 +387,12 @@ class HttpServer {
 			final hasPassword = password != null && password.length > 0;
 			main.rooms.createDynamicRoom({
 				slug: slug,
-				type: type,
+				type: "private",
 				name: name.trim(),
-				twitchChannel: type == "twitch" ? twitchChannel.toLowerCase() : null,
-				isUnlisted: body.isUnlisted == true,
+				isUnlisted: true,
 				passwordHash: hasPassword ? Sha256.encode(password + main.config.salt) : null,
 			});
-			trace('Room $slug created ($type) by $ip');
+			trace('Room $slug created by $ip');
 			res.status(200).json({slug: slug});
 		});
 	}
@@ -418,7 +401,9 @@ class HttpServer {
 		if (!pathname.startsWith("/")) return false;
 		final slug = pathname.substr(1).toLowerCase();
 		if (slug.contains("/")) return false;
-		return main.rooms.exists(slug);
+		// optimistic: any valid slug serves the player page, since unknown
+		// slugs may resolve to a twitch channel room on ws connect
+		return RoomManager.isValidSlug(slug);
 	}
 
 	function getPath(dir:String, url:URL):String {
