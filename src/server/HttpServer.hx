@@ -79,10 +79,21 @@ class HttpServer {
 	}
 
 	public function serveFiles(req:IncomingMessage, res:ServerResponse):Void {
-		final url = try {
+		var url = try {
 			new URL(safeDecodeURI(req.url), "http://localhost");
 		} catch (e) {
 			new URL("/", "http://localhost");
+		}
+		if (req.method != "POST") {
+			final redirect = getRoomRedirect(url.pathname);
+			if (redirect != null) {
+				res.redirect(redirect);
+				return;
+			}
+			// serve the player page for room urls
+			if (isRoomPath(url.pathname)) {
+				url = new URL("/", "http://localhost");
+			}
 		}
 		var filePath = getPath(dir, url);
 		final ext = Path.extension(filePath).toLowerCase();
@@ -306,6 +317,23 @@ class HttpServer {
 			main.addAdmin(name, password);
 			res.status(200).json({success: true});
 		});
+	}
+
+	function getRoomRedirect(pathname:String):Null<String> {
+		if (pathname == "/") return '/${main.rooms.defaultRoom.slug}';
+		// strip trailing slash so relative asset paths keep resolving from "/"
+		if (pathname.length > 1 && pathname.endsWith("/")) {
+			final stripped = pathname.substr(0, pathname.length - 1);
+			if (isRoomPath(stripped)) return stripped;
+		}
+		return null;
+	}
+
+	function isRoomPath(pathname:String):Bool {
+		if (!pathname.startsWith("/")) return false;
+		final slug = pathname.substr(1).toLowerCase();
+		if (slug.contains("/")) return false;
+		return main.rooms.exists(slug);
 	}
 
 	function getPath(dir:String, url:URL):String {

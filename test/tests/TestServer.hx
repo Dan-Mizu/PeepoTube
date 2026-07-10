@@ -52,8 +52,20 @@ class TestServer extends Test {
 		return ~/\r?\n/g.split(text);
 	}
 
+	final matchOrigin = ~/^https?:\/\/[^\/]+/;
+
 	function request(url:String, onComplete:(data:String) -> Void):Void {
 		Http.get(url, r -> {
+			// follow local redirects (room urls) like browsers do
+			final location:String = r.headers["location"];
+			if (location != null && location.length > 0) {
+				final target = location.startsWith("http") ? location : {
+					matchOrigin.match(url);
+					matchOrigin.matched(0) + location;
+				}
+				request(target, onComplete);
+				return;
+			}
 			r.setEncoding("utf8");
 			final data = new StringBuf();
 			r.on("data", chunk -> data.add(chunk));
@@ -156,8 +168,9 @@ class TestServer extends Test {
 				client.message(); // single skip after 1s
 			}).then(data -> {
 				Assert.equals(SkipVideo, data.type);
-				Assert.equals(1, server.videoList.length);
-				Assert.equals("url2", server.videoList.getItem(0).url);
+				final videoList = server.rooms.defaultRoom.videoList;
+				Assert.equals(1, videoList.length);
+				Assert.equals("url2", videoList.getItem(0).url);
 				Timer.delay(() -> {
 					client.send({
 						type: Message,

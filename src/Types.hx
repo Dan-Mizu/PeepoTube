@@ -40,6 +40,28 @@ typedef ServerConfig = Config & {
 	ytDlp:{
 		channel:String, jsRuntime:String,
 	},
+	?rooms:Array<RoomConfigEntry>,
+}
+
+typedef RoomConfigEntry = {
+	var slug:String;
+	/** "twitch" or "private" **/
+	var type:String;
+	var ?name:String;
+	var ?twitchChannel:String;
+	var ?permanent:Bool;
+	var ?isUnlisted:Bool;
+	var ?passwordHash:String;
+}
+
+typedef RoomInfo = {
+	slug:String,
+	/** "twitch" or "private" **/
+	type:String,
+	?name:String,
+	?twitchChannel:String,
+	?isUnlisted:Bool,
+	?hasPassword:Bool,
 }
 
 typedef Config = {
@@ -186,6 +208,7 @@ typedef WsEvent = {
 		itemPos:Int,
 		globalIp:String,
 		playersCacheSupport:Array<PlayerType>,
+		?roomInfo:RoomInfo,
 	},
 	?login:{
 		clientName:String,
