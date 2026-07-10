@@ -1,4 +1,4 @@
-# <img src="./res/img/favicon.svg" width="40" height="40" align="top"> PokeTube
+# <img src="./res/img/favicon.svg" width="40" height="40" align="top"> PeepoTube
 A [SyncTube](https://github.com/RblSb/SyncTube) fork: synchronized video viewing with rooms and mirrored Twitch chat.
 
 ## Fork features
