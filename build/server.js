@@ -5422,8 +5422,21 @@ server_Main.prototype = {
 	,onServerInited: function() {
 	}
 	,exit: function() {
-		this.rooms.saveAll();
-		this.writeUsers(this.userList);
+		try {
+			var tmp = this.rooms;
+			if(tmp != null) {
+				tmp.saveAll();
+			}
+		} catch( _g ) {
+			haxe_Log.trace("exit: failed to save room state: " + Std.string(haxe_Exception.caught(_g)),{ fileName : "src/server/Main.hx", lineNumber : 267, className : "server.Main", methodName : "exit"});
+		}
+		try {
+			if(this.userList != null) {
+				this.writeUsers(this.userList);
+			}
+		} catch( _g ) {
+			haxe_Log.trace("exit: failed to save users: " + Std.string(haxe_Exception.caught(_g)),{ fileName : "src/server/Main.hx", lineNumber : 272, className : "server.Main", methodName : "exit"});
+		}
 		process.exit();
 	}
 	,generateConfigSalt: function(users) {
@@ -5481,7 +5494,7 @@ server_Main.prototype = {
 			var field = _g1[_g];
 			++_g;
 			if(Reflect.field(config,field) == null) {
-				haxe_Log.trace("Warning: config field \"" + field + "\" is unknown",{ fileName : "src/server/Main.hx", lineNumber : 303, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: config field \"" + field + "\" is unknown",{ fileName : "src/server/Main.hx", lineNumber : 315, className : "server.Main", methodName : "getUserConfig"});
 			}
 			config[field] = Reflect.field(customConfig,field);
 		}
@@ -5492,14 +5505,14 @@ server_Main.prototype = {
 			var emote = _g1[_g];
 			++_g;
 			if(emoteCopies_h[emote.name]) {
-				haxe_Log.trace("Warning: emote name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 309, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: emote name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 321, className : "server.Main", methodName : "getUserConfig"});
 			}
 			emoteCopies_h[emote.name] = true;
 			if(!this.verbose) {
 				continue;
 			}
 			if(emoteCopies_h[emote.image]) {
-				haxe_Log.trace("Warning: emote url of name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 313, className : "server.Main", methodName : "getUserConfig"});
+				haxe_Log.trace("Warning: emote url of name \"" + emote.name + "\" has copy",{ fileName : "src/server/Main.hx", lineNumber : 325, className : "server.Main", methodName : "getUserConfig"});
 			}
 			emoteCopies_h[emote.image] = true;
 		}
@@ -5536,12 +5549,19 @@ server_Main.prototype = {
 		js_node_Fs.writeFileSync("" + this.userDir + "/users.json",JSON.stringify({ admins : users1, bans : _g, salt : users.salt},null,"\t"));
 	}
 	,logError: function(type,data) {
-		this.cache.removeOlderCache(1048576);
-		haxe_Log.trace(type,{ fileName : "src/server/Main.hx", lineNumber : 352, className : "server.Main", methodName : "logError", customParams : [data]});
-		var crashesFolder = "" + this.userDir + "/crashes";
-		server_Utils.ensureDir(crashesFolder);
-		var name = DateTools.format(new Date(),"%Y-%m-%d_%H_%M_%S") + "-" + type;
-		js_node_Fs.writeFileSync("" + crashesFolder + "/" + name + ".json",JSON.stringify(data,null,"\t"));
+		haxe_Log.trace(type,{ fileName : "src/server/Main.hx", lineNumber : 366, className : "server.Main", methodName : "logError", customParams : [data]});
+		try {
+			var tmp = this.cache;
+			if(tmp != null) {
+				tmp.removeOlderCache(1048576);
+			}
+			var crashesFolder = "" + this.userDir + "/crashes";
+			server_Utils.ensureDir(crashesFolder);
+			var name = DateTools.format(new Date(),"%Y-%m-%d_%H_%M_%S") + "-" + type;
+			js_node_Fs.writeFileSync("" + crashesFolder + "/" + name + ".json",JSON.stringify(data,null,"\t"));
+		} catch( _g ) {
+			haxe_Log.trace("logError: failed to persist crash log: " + Std.string(haxe_Exception.caught(_g)),{ fileName : "src/server/Main.hx", lineNumber : 374, className : "server.Main", methodName : "logError"});
+		}
 	}
 	,initIntergationHandlers: function() {
 		var _gthis = this;
@@ -5559,7 +5579,7 @@ server_Main.prototype = {
 			if(_gthis.get_clients().length == 0) {
 				return;
 			}
-			haxe_Log.trace("Ping " + url,{ fileName : "src/server/Main.hx", lineNumber : 365, className : "server.Main", methodName : "initIntergationHandlers"});
+			haxe_Log.trace("Ping " + url,{ fileName : "src/server/Main.hx", lineNumber : 384, className : "server.Main", methodName : "initIntergationHandlers"});
 			js_node_Http.get(url,null,function(r) {
 			});
 		};
@@ -5578,13 +5598,13 @@ server_Main.prototype = {
 		password += this.config.salt;
 		var hash = haxe_crypto_Sha256.encode(password);
 		this.userList.admins.push({ name : name, hash : hash});
-		haxe_Log.trace("Admin " + name + " added.",{ fileName : "src/server/Main.hx", lineNumber : 386, className : "server.Main", methodName : "addAdmin"});
+		haxe_Log.trace("Admin " + name + " added.",{ fileName : "src/server/Main.hx", lineNumber : 405, className : "server.Main", methodName : "addAdmin"});
 	}
 	,removeAdmin: function(name) {
 		HxOverrides.remove(this.userList.admins,Lambda.find(this.userList.admins,function(item) {
 			return item.name == name;
 		}));
-		haxe_Log.trace("Admin " + name + " removed.",{ fileName : "src/server/Main.hx", lineNumber : 393, className : "server.Main", methodName : "removeAdmin"});
+		haxe_Log.trace("Admin " + name + " removed.",{ fileName : "src/server/Main.hx", lineNumber : 412, className : "server.Main", methodName : "removeAdmin"});
 	}
 	,hasAdmins: function() {
 		return this.userList.admins.length > 0;

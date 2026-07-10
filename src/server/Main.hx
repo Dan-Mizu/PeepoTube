@@ -257,8 +257,20 @@ class Main {
 	dynamic function onServerInited():Void {};
 
 	public function exit():Void {
-		rooms.saveAll();
-		writeUsers(userList);
+		// tolerant of an early-startup crash: fields below may not have
+		// been reached in the constructor yet, or the disk write itself
+		// may be what's broken (e.g. an unwritable mounted data dir) -
+		// exit() must still reach process.exit() with a clean diagnostic
+		try {
+			rooms?.saveAll();
+		} catch (e) {
+			trace('exit: failed to save room state: $e');
+		}
+		try {
+			if (userList != null) writeUsers(userList);
+		} catch (e) {
+			trace('exit: failed to save users: $e');
+		}
 		process.exit();
 	}
 
@@ -348,12 +360,19 @@ class Main {
 	}
 
 	function logError(type:String, data:Dynamic):Void {
-		cache.removeOlderCache(1024 * 1024);
+		// print first and unconditionally: if this is an early-startup crash
+		// (cache/userDir not writable yet), everything below can itself
+		// throw, and the original error must not get lost behind that
 		trace(type, data);
-		final crashesFolder = '$userDir/crashes';
-		Utils.ensureDir(crashesFolder);
-		final name = DateTools.format(Date.now(), "%Y-%m-%d_%H_%M_%S") + "-" + type;
-		File.saveContent('$crashesFolder/$name.json', Json.stringify(data, "\t"));
+		try {
+			cache?.removeOlderCache(1024 * 1024);
+			final crashesFolder = '$userDir/crashes';
+			Utils.ensureDir(crashesFolder);
+			final name = DateTools.format(Date.now(), "%Y-%m-%d_%H_%M_%S") + "-" + type;
+			File.saveContent('$crashesFolder/$name.json', Json.stringify(data, "\t"));
+		} catch (e) {
+			trace('logError: failed to persist crash log: $e');
+		}
 	}
 
 	function initIntergationHandlers():Void {
