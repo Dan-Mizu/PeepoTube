@@ -114,9 +114,16 @@ class Main {
 		config.salt = generateConfigSalt(userList);
 
 		final env:Dynamic = process.env;
+		// first non-empty wins: compose interpolation can set env vars to ""
+		// (e.g. `TWITCH_CLIENT_ID: '${TWITCH_CLIENT_ID}'` with no value),
+		// which must not shadow creds from user/config.json
+		inline function firstNonEmpty(envValue:Null<String>, configValue:Null<String>):Null<String> {
+			if (envValue != null && envValue.length > 0) return envValue;
+			return configValue;
+		}
 		server.twitch.TwitchApi.init(
-			env.TWITCH_CLIENT_ID ?? config.twitchClientId,
-			env.TWITCH_CLIENT_SECRET ?? config.twitchClientSecret
+			firstNonEmpty(env.TWITCH_CLIENT_ID, config.twitchClientId),
+			firstNonEmpty(env.TWITCH_CLIENT_SECRET, config.twitchClientSecret)
 		);
 		twitchAuth = new server.twitch.TwitchAuth(this);
 
